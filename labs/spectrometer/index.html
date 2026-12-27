@@ -168,7 +168,6 @@
     <span class="sep">|</span>
     <a href="/labs/">大学物理实验演示</a>
   </div>
-  <div class="header-inner">
     <div>
       <h1>分光计测量三棱镜折射率 · 虚拟仿真实验</h1>
       <div class="subtitle">最小偏向角法 · 反射法测顶角 · 双游标读数 · 色散曲线 ｜ 内置完整实验操作教程</div>
@@ -904,14 +903,24 @@ function traceReflection(A, phi){
       }
     }
     if(ys.length >= 2){
-      const mid = ys[Math.floor(ys.length/2)];
       const e = [f.b[0]-f.a[0], f.b[1]-f.a[1]];
       const dir = reflectRay([1,0], [-e[1], e[0]]);
-      const top = ys[ys.length-1], bot = ys[0];
+      const len2 = e[0]*e[0] + e[1]*e[1];
+      const uAt = p => ((p[0]-f.a[0])*e[0] + (p[1]-f.a[1])*e[1]) / len2;
+      const ua = uAt(ys[0].p), ub = uAt(ys[ys.length-1].p);
+      const uLo = Math.min(ua, ub), uHi = Math.max(ua, ub);
+      const uRoot = -cross(dir, f.a) / cross(dir, e);
+      const halfU = Math.min(9/Math.sqrt(len2), 0.45*(uHi - uLo));
+      let uStart = (isFinite(uRoot) ? uRoot : (uLo+uHi)/2) - halfU;
+      uStart = Math.max(uLo, Math.min(uHi - 2*halfU, uStart));
+      const uEnd = uStart + 2*halfU, uMid = (uStart + uEnd)/2;
+      const ptAt = u => [f.a[0] + u*e[0], f.a[1] + u*e[1]];
+      const pA = ptAt(uStart), pB = ptAt(uEnd), pM = ptAt(uMid);
+      const topP = pA[1] >= pB[1] ? pA : pB, botP = pA[1] >= pB[1] ? pB : pA;
       out.push({
-        tag: f.tag, p: mid.p, dir,
+        tag: f.tag, p: pM, dir,
         outAngle: Math.atan2(dir[1], dir[0])/DEG,
-        startTop: top.p, startBot: bot.p
+        startTop: topP, startBot: botP
       });
     }
   }
@@ -1088,11 +1097,57 @@ function wavelengthToCss(w){
   return "#" + toHex(r) + toHex(g) + toHex(b);
 }
 
+const TOP_S = 1.12;
+const TEL_RSCALE = 268;
+const TEL_FRONT_R = TEL_RSCALE - 26;
+const TEL_OBJ_HALF_W = 18;
+const EYE_FOV_R_PX = 166;
+
+function telescopeCapture(p0, d, telAz){
+  const az = telAz * DEG;
+  const ux = Math.cos(az), uy = -Math.sin(az);
+  const vx = Math.sin(az), vy = Math.cos(az);
+  const wx = p0[0]*TOP_S, wy = -p0[1]*TOP_S;
+  const dsx = d[0], dsy = -d[1];
+  const wU = wx*ux + wy*uy, wV = wx*vx + wy*vy;
+  const dU = dsx*ux + dsy*uy, dV = dsx*vx + dsy*vy;
+  if(dU <= 0.05) return { enters:false, sPx:0, tPx:-1, dx:dsx, dy:dsy };
+  const tPx = (TEL_FRONT_R - wU) / dU;
+  const sPx = wV + tPx*dV;
+  if(tPx <= 0) return { enters:false, sPx, tPx, dx:dsx, dy:dsy };
+  return { enters: Math.abs(sPx) <= TEL_OBJ_HALF_W, sPx, tPx, dx:dsx, dy:dsy };
+}
+
+const yInCache = {};
 function currentYIn(){
+  const key = state.apex + "_" + state.mat;
+  if(yInCache[key] !== undefined) return yInCache[key];
   const refN = cauchyN(state.mat, 546.1);
-  const pm = analyticPhiMin(state.apex, refN);
-  const pr = makePrism(state.apex, pm);
-  return pr.Va[1] + 0.38*(pr.VL[1] - pr.Va[1]);
+  const phiRef = analyticPhiMin(state.apex, refN);
+  const pr0 = makePrism(state.apex, phiRef);
+  const fovHalf = EYE_FOV_R_PX / 40 - 0.05;
+  let bestF = 0.75, bestScore = -1;
+  for(let f = 0.35; f <= 0.9201; f += 0.025){
+    const yIn = pr0.Va[1] + f*(pr0.VL[1] - pr0.Va[1]);
+    let sumW = 0, cnt = 0;
+    for(let dphi = -10; dphi <= 12.001; dphi += 1){
+      cnt++;
+      const r = traceMinDev(state.apex, refN, phiRef + dphi, yIn);
+      if(!r.ok) continue;
+      let w = 0;
+      for(let d = -4.0; d <= 4.001; d += 0.25){
+        if(Math.abs(d) > fovHalf) continue;
+        const cap = telescopeCapture(r.p2, r.d2, r.outAngle - d);
+        if(cap.enters) w += 0.25;
+      }
+      sumW += w;
+    }
+    const score = sumW / cnt;
+    if(score > bestScore){ bestScore = score; bestF = f; }
+  }
+  const yIn = pr0.Va[1] + bestF*(pr0.VL[1] - pr0.Va[1]);
+  yInCache[key] = yIn;
+  return yIn;
 }
 
 // ---------------- Vernier reading ----------------
@@ -1216,8 +1271,8 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width=2.2, head=9){
 
 function drawTopView(){
   const ctx = setupHiDPI(topCanvas);
-  const W = 900, H = 640, cx = 440, cy = 326, S = 1.12;
-  const Rscale = 268;
+  const W = 900, H = 640, cx = 440, cy = 326, S = TOP_S;
+  const Rscale = TEL_RSCALE;
   ctx.clearRect(0, 0, W, H);
   const X = x => cx + x*S;
   const Y = y => cy - y*S;
@@ -1311,6 +1366,11 @@ function drawTopView(){
   // Prism geometry
   const pr = makePrism(state.apex, state.platPhi);
   const P = p => [X(p[0]), Y(p[1])];
+  const az = state.telAz * DEG;
+  const perpX = Math.sin(az), perpY = Math.cos(az);
+  const ptTel = (r, s) => [cx + r*Math.cos(az) + s*perpX, cy - r*Math.sin(az) + s*perpY];
+  const innerRays = [];
+  const clampIn = v => Math.max(-14, Math.min(14, v));
 
   // incident parallel beam bundle (subtle edges)
   if(state.prismPresent){
@@ -1378,9 +1438,14 @@ function drawTopView(){
       }
     }
   } else if(!state.prismPresent){
-    // direct parallel beam straight across
-    drawArrow(ctx, 220, colY, 660, colY, "#ffe28a", 3.2, 12);
-    directOk = true; directOutAngle = 0;
+    // direct parallel beam straight across (enters objective only when aperture is aligned)
+    const capD = telescopeCapture([-320, state.yIn], [1, 0], state.telAz);
+    const rimD = ptTel(TEL_FRONT_R, capD.sPx);
+    drawArrow(ctx, 220, colY, capD.enters ? rimD[0] : 660, colY, "#ffe28a", 3.2, 12);
+    if(capD.enters){
+      innerRays.push({ from: rimD, to: ptTel(TEL_RSCALE + 50, clampIn(capD.sPx*0.2 - wrap180(0 - state.telAz)*2.5)), color: "#ffe28a", width: 3.0 });
+    }
+    directOk = capD.enters; directOutAngle = 0;
     ctx.fillStyle = "#ffe28a"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
     ctx.fillText("平行入射光（直射方向）", 470, colY - 14);
   } else if(state.mode === "mindev"){
@@ -1391,12 +1456,18 @@ function drawTopView(){
         const n = cauchyN(state.mat, l.wl);
         const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
         if(r.ok){
-          ctx.strokeStyle = l.color; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.6;
+          const cap = telescopeCapture(r.p2, r.d2, state.telAz);
+          const rimP = ptTel(TEL_FRONT_R, cap.sPx);
+          ctx.strokeStyle = l.color; ctx.globalAlpha = cap.enters ? 0.6 : 0.28; ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(P(r.p1)[0], P(r.p1)[1]); ctx.lineTo(P(r.p2)[0], P(r.p2)[1]);
           const e2 = [r.d2[0], r.d2[1]];
-          ctx.lineTo(P(addP(r.p2, mulP(e2, 250)))[0], P(addP(r.p2, mulP(e2, 250)))[1]);
+          const endP = cap.enters ? rimP : P(addP(r.p2, mulP(e2, 250)));
+          ctx.lineTo(endP[0], endP[1]);
           ctx.stroke(); ctx.globalAlpha = 1;
+          if(cap.enters){
+            innerRays.push({ from: rimP, to: ptTel(TEL_RSCALE + 50, clampIn(cap.sPx*0.2 - wrap180(r.outAngle - state.telAz)*2.5)), color: l.color, width: 1.5 });
+          }
         }
       }
       // draw one main incident ray
@@ -1410,14 +1481,19 @@ function drawTopView(){
         const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
         if(r.ok){
           if(!firstTraced) firstTraced = r;
+          const cap = telescopeCapture(r.p2, r.d2, state.telAz);
           const p1 = P(r.p1), p2 = P(r.p2);
-          const pEnd = P(addP(r.p2, mulP(r.d2, 300)));
+          const rimP = ptTel(TEL_FRONT_R, cap.sPx);
+          const pEnd = cap.enters ? rimP : P(addP(r.p2, mulP(r.d2, 300)));
           ctx.save();
-          ctx.shadowColor = l.color; ctx.shadowBlur = 10;
-          ctx.strokeStyle = l.color; ctx.lineWidth = 2.2;
+          ctx.shadowColor = l.color; ctx.shadowBlur = cap.enters ? 10 : 4;
+          ctx.strokeStyle = l.color; ctx.globalAlpha = cap.enters ? 1 : 0.5; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(pEnd[0], pEnd[1]); ctx.stroke();
           ctx.restore();
-          raysInfo.push({ wl: l.wl, name: l.name, color: l.color, outAngle: norm360(r.outAngle), dev: r.dev, r });
+          if(cap.enters){
+            innerRays.push({ from: rimP, to: ptTel(TEL_RSCALE + 50, clampIn(cap.sPx*0.2 - wrap180(r.outAngle - state.telAz)*2.5)), color: l.color, width: 2.4 });
+          }
+          raysInfo.push({ wl: l.wl, name: l.name, color: l.color, outAngle: norm360(r.outAngle), dev: r.dev, r, captured: cap.enters });
         } else {
           ctx.save();
           ctx.strokeStyle = "rgba(255,120,120,0.45)"; ctx.lineWidth = 1.4;
@@ -1467,9 +1543,19 @@ function drawTopView(){
       drawArrow(ctx, 218, Y(y), hp ? X(hp[0])-3 : 380, hp ? Y(hp[1]) : Y(y), "#ffe28a", 1.8, 6);
     }
     for(const b of tr.beams){
+      const capB = telescopeCapture(b.p, b.dir, state.telAz);
       const s1 = P(b.startTop), s2 = P(b.startBot);
-      const e1 = P(addP(b.startTop, mulP(b.dir, 300)));
-      const e2 = P(addP(b.startBot, mulP(b.dir, 300)));
+      let e1, e2;
+      if(capB.enters){
+        const cT = telescopeCapture(b.startTop, b.dir, state.telAz);
+        const cB = telescopeCapture(b.startBot, b.dir, state.telAz);
+        e1 = [s1[0] + cT.tPx*cT.dx, s1[1] + cT.tPx*cT.dy];
+        e2 = [s2[0] + cB.tPx*cB.dx, s2[1] + cB.tPx*cB.dy];
+        innerRays.push({ from: ptTel(TEL_FRONT_R, capB.sPx), to: ptTel(TEL_RSCALE + 50, clampIn(capB.sPx*0.2 - wrap180(b.outAngle - state.telAz)*2.5)), color: "#9fe8ff", width: 2.4 });
+      } else {
+        e1 = P(addP(b.startTop, mulP(b.dir, 300)));
+        e2 = P(addP(b.startBot, mulP(b.dir, 300)));
+      }
       ctx.save();
       ctx.shadowColor = "#8be0ff"; ctx.shadowBlur = 8;
       ctx.strokeStyle = "#9fe8ff"; ctx.lineWidth = 2.2;
@@ -1508,9 +1594,6 @@ function drawTopView(){
   }
 
   // Draw Telescope arm at azimuth telAz
-  const az = state.telAz * DEG;
-  const perpX = Math.sin(az), perpY = Math.cos(az);
-  const ptTel = (r, s) => [cx + r*Math.cos(az) + s*perpX, cy - r*Math.sin(az) + s*perpY];
   function polyTel(r1, r2, w1, w2, fill, stroke){
     ctx.fillStyle = fill; ctx.strokeStyle = stroke || "#7fb2ff"; ctx.lineWidth = 1.6;
     const a = ptTel(r1,-w1), b = ptTel(r2,-w2), c = ptTel(r2,w2), d = ptTel(r1,w1);
@@ -1523,6 +1606,15 @@ function drawTopView(){
   ctx.restore();
   polyTel(Rscale - 26, Rscale + 56, 18, 18, "#28436e");
   polyTel(Rscale + 56, Rscale + 74, 11, 11, "#35568c");
+  ctx.save();
+  ctx.strokeStyle = "#8be0ff"; ctx.lineWidth = 3;
+  const lr1 = ptTel(TEL_FRONT_R, -TEL_OBJ_HALF_W), lr2 = ptTel(TEL_FRONT_R, TEL_OBJ_HALF_W);
+  ctx.beginPath(); ctx.moveTo(lr1[0], lr1[1]); ctx.lineTo(lr2[0], lr2[1]); ctx.stroke();
+  for(const ir of innerRays){
+    ctx.strokeStyle = ir.color; ctx.shadowColor = ir.color; ctx.shadowBlur = 10; ctx.lineWidth = ir.width;
+    ctx.beginPath(); ctx.moveTo(ir.from[0], ir.from[1]); ctx.lineTo(ir.to[0], ir.to[1]); ctx.stroke();
+  }
+  ctx.restore();
   // crosshair tick mark on objective rim
   ctx.fillStyle = "#9fe8ff"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
   const tl = ptTel(Rscale + 104, 0);
@@ -1553,17 +1645,22 @@ function drawEyepiece(){
   ctx.fillStyle = "#050908"; ctx.fillRect(cx-Rf, cy-Rf, Rf*2, Rf*2);
 
   const linesOnScreen = [];
+  let nearMiss = 0;
   const telAz = state.telAz;
 
   if(state.mode === "align"){
     drawAlignEyepieceContent(ctx, cx, cy, Rf);
   } else if(state.mode === "mindev"){
     if(!state.prismPresent){
-      // direct beam slit image at outAngle 0
-      const delta = wrap180(0 - telAz); // how far beam direction beta is CCW from telescope azimuth
+      const capD = telescopeCapture([-320, state.yIn], [1, 0], telAz);
+      const delta = wrap180(0 - telAz);
       const lx = cx + delta*EYE_PX_PER_DEG;
-      drawSlitLine(ctx, lx, cy, "#ffe28a", 8 + state.slit*3, Rf, state.slit);
-      linesOnScreen.push({ label:"直射狭缝像", lx, delta });
+      if(Math.abs(lx - cx) <= Rf){
+        if(capD.enters){
+          drawSlitLine(ctx, lx, cy, "#ffe28a", 8 + state.slit*3, Rf, state.slit);
+          linesOnScreen.push({ label:"直射狭缝像", lx, delta });
+        } else nearMiss++;
+      }
     } else if(state.source === "white"){
       // continuous spectrum band: draw colored narrow strips for each wavelength trace
       const vis = [];
@@ -1574,10 +1671,13 @@ function drawEyepiece(){
         const beta = r.outAngle;
         const delta = wrap180(beta - telAz);
         const lx = cx + delta*EYE_PX_PER_DEG;
-        if(Math.abs(lx - cx) < Rf + 10){
-          ctx.strokeStyle = wavelengthToCss(wl); ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(lx, cy - 105); ctx.lineTo(lx, cy + 105); ctx.stroke();
-          vis.push(wl);
+        if(Math.abs(lx - cx) < Rf){
+          const cap = telescopeCapture(r.p2, r.d2, telAz);
+          if(cap.enters){
+            ctx.strokeStyle = wavelengthToCss(wl); ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(lx, cy - 105); ctx.lineTo(lx, cy + 105); ctx.stroke();
+            vis.push(wl);
+          } else nearMiss++;
         }
       }
       state._whiteVis = vis.length ? [vis[0], vis[vis.length-1]] : null;
@@ -1589,27 +1689,38 @@ function drawEyepiece(){
         const beta = r.outAngle;
         const delta = wrap180(beta - telAz);
         const lx = cx + delta*EYE_PX_PER_DEG;
-        if(Math.abs(lx - cx) <= Rf + 8){
-          drawSlitLine(ctx, lx, cy, l.color || wavelengthToCss(l.wl), 6 + state.slit*2.5, Rf, state.slit);
-          linesOnScreen.push({ label: l.wl.toFixed(1)+" nm", lx, delta, wl: l.wl, color: l.color });
+        if(Math.abs(lx - cx) <= Rf){
+          const cap = telescopeCapture(r.p2, r.d2, telAz);
+          if(cap.enters){
+            drawSlitLine(ctx, lx, cy, l.color || wavelengthToCss(l.wl), 6 + state.slit*2.5, Rf, state.slit);
+            linesOnScreen.push({ label: l.wl.toFixed(1)+" nm", lx, delta, wl: l.wl, color: l.color });
+          } else nearMiss++;
         }
       }
     }
   } else {
     // reflection mode
     if(!state.prismPresent){
+      const capD = telescopeCapture([-320, state.yIn], [1, 0], telAz);
       const delta = wrap180(0 - telAz);
       const lx = cx + delta*EYE_PX_PER_DEG;
-      drawSlitLine(ctx, lx, cy, "#ffe28a", 7 + state.slit*2.5, Rf, state.slit);
-      linesOnScreen.push({ label:"直射光", lx, delta });
+      if(Math.abs(lx - cx) <= Rf){
+        if(capD.enters){
+          drawSlitLine(ctx, lx, cy, "#ffe28a", 7 + state.slit*2.5, Rf, state.slit);
+          linesOnScreen.push({ label:"直射光", lx, delta });
+        } else nearMiss++;
+      }
     } else {
       const tr = traceReflection(state.apex, state.platPhi);
       tr.beams.forEach((b, i) => {
         const delta = wrap180(b.outAngle - telAz);
         const lx = cx + delta*EYE_PX_PER_DEG;
-        if(Math.abs(lx - cx) <= Rf + 8){
-          drawSlitLine(ctx, lx, cy, "#b5ecff", 7 + state.slit*2.5, Rf, state.slit);
-          linesOnScreen.push({ label: "反射光 "+(i+1), lx, delta });
+        if(Math.abs(lx - cx) <= Rf){
+          const capB = telescopeCapture(b.p, b.dir, telAz);
+          if(capB.enters){
+            drawSlitLine(ctx, lx, cy, "#b5ecff", 7 + state.slit*2.5, Rf, state.slit);
+            linesOnScreen.push({ label: "反射光 "+(i+1), lx, delta });
+          } else nearMiss++;
         }
       });
     }
@@ -1670,7 +1781,9 @@ function drawEyepiece(){
   if(state.mode === "mindev" && state.prismPresent && state.source === "white"){
     fov.textContent = state._whiteVis
       ? `视场内显示连续彩虹光谱（当前可见约 ${state._whiteVis[0]}–${state._whiteVis[1]} nm 波段）。紫端偏折角更大；定量测量请切换汞灯或单色光。`
-      : "连续光谱未进入当前视场：请转动望远镜寻找彩虹色带。";
+      : (nearMiss > 0
+        ? "彩虹光谱角度已接近望远镜方向，但光束未进入物镜口径：请微转望远镜 αT 使俯视图光束射入物镜。"
+        : "连续光谱未进入当前视场：请转动望远镜寻找彩虹色带。");
   } else if(linesOnScreen.length){
     const best = linesOnScreen.reduce((a,b)=> Math.abs(b.lx-cx) < Math.abs(a.lx-cx) ? b : a);
     const offPx = best.lx - cx;
@@ -1695,6 +1808,8 @@ function drawEyepiece(){
       // visible and roughly aligned
       markTask("t1");
     }
+  } else if(nearMiss > 0){
+    fov.textContent = "出射光角度已接近望远镜，但俯视图显示光束从物镜旁侧擦过、未进入物镜口径：请微转望远镜 αT（或载物台 φ）使出射光射入物镜前端面。";
   } else {
     fov.textContent = "视场内暂无亮线：请转动望远镜（方位角）或调整载物台寻找出射光束。可先用下方“对准所选谱线”辅助定位。";
   }
