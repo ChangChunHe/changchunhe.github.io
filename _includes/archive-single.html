@@ -30,7 +30,7 @@
       {% if post.collection == 'publications' %}
         {{ title }}
       {% elsif post.link %}
-        <a href="{{ post.link }}">{{ title }}</a> <a href="{{ base_path }}{{ post.url }}" rel="permalink"><i class="fa fa-link" aria-hidden="true" title="permalink"></i><span class="sr-only">Permalink</span></a>
+        <a href="{{ post.link }}">{{ title }}</a> <a href="{{ base_path }}{{ post.url }}" rel="permalink"><i class="fa fa-link" aria-hidden="true" title="固定链接"></i><span class="sr-only">固定链接</span></a>
       {% else %}
         <a href="{{ base_path }}{{ post.url }}" rel="permalink">{{ title }}</a>
       {% endif %}
@@ -74,7 +74,7 @@
       {% endif %}
       </p>
     {% elsif post.collection == 'posts' and post.date %}
-      <p class="page__date"><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
+      <p class="page__date"><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%Y年%m月%d日" }}</time></p>
     {% endif %}
     
     {% if post.excerpt and post.collection == 'research' and site.read_more != 'enabled' %}
@@ -93,7 +93,7 @@
       <p class="archive__item-excerpt" itemprop="description">
         <p>{{ post.excerpt | markdownify | remove: '<p>' | remove: '</p>' }}
           <strong>
-            <a href="{{ base_path }}{{ post.url }}" rel="permalink"> Read more</a>
+            <a href="{{ base_path }}{{ post.url }}" rel="permalink"> 阅读全文</a>
           </strong>
         </p>
       </p>
