@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分光计测三棱镜折射率 · 交互式虚拟实验与教程</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg2: #111b2e;
+    --panel: #162238;
+    --panel2: #1c2c47;
+    --border: #2a3d5f;
+    --text: #e6eefc;
+    --muted: #9db1d4;
+    --accent: #4cc3ff;
+    --accent2: #5ef2b8;
+    --warn: #ffc857;
+    --danger: #ff6b7a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #173259 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 18px 24px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11,18,32,0.85);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(10px);
+  }
+  .site-bar { max-width: 1560px; margin: 0 auto 8px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .site-bar a { color: var(--accent); text-decoration: none; }
+  .site-bar a:hover { text-decoration: underline; }
+  .site-bar .sep { color: var(--border); }
+  .header-inner { max-width: 1560px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: 0.5px; font-weight: 700; }
+  .subtitle { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 9px 20px; border-radius: 999px; cursor: pointer; font-size: 14.5px; font-weight: 600;
+    transition: all .18s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active { background: linear-gradient(135deg, #1f78b4, #2aa8a0); color: #fff; border-color: transparent; box-shadow: 0 4px 18px rgba(76,195,255,.25); }
+  main { max-width: 1560px; margin: 0 auto; padding: 16px 20px 60px; }
+  .hidden { display: none !important; }
+
+  .topbar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%; background: #0d1729; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 14px; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; align-items: start; }
+  @media (max-width: 1180px) { .sim-layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 14px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  .card h2, .card h3 { margin: 0 0 10px; font-size: 15.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card h3 .tag { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .canvas-wrap { background: #070d18; border: 1px solid #1d2d4b; border-radius: 10px; overflow: hidden; position: relative; }
+  canvas { display: block; width: 100%; height: auto; }
+  .sub-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 14px; }
+  @media (max-width: 820px) { .sub-grid { grid-template-columns: 1fr; } }
+  .optics-pair { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .optics-pair > .card { display: flex; flex-direction: column; }
+  .optics-pair > .card > .canvas-wrap { flex: 0 0 auto; }
+  @media (max-width: 680px) { .optics-pair { grid-template-columns: 1fr; } }
+  @media (max-width: 1180px) and (min-width: 681px) {
+    .optics-pair { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+  }
+  .vernier-box { max-width: 740px; margin: 0 auto; }
+  .tight-btns { flex-wrap: nowrap !important; gap: 4px !important; }
+  .tight-btns button { flex: 1; padding: 5px 1px !important; font-size: 11.5px !important; min-width: 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+  .status-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 12px; }
+  .pill { background: #0d1729; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; color: var(--muted); }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .pill.ok { border-color: rgba(94,242,184,.5); color: #9ef5d2; }
+  .pill.warn { border-color: rgba(255,200,87,.5); color: #ffd984; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+  button.btn, .btn-row button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+    transition: background .15s, border-color .15s; user-select: none; touch-action: manipulation;
+  }
+  button.btn:hover, .btn-row button:hover { background: #273d63; border-color: var(--accent); }
+  button.btn:active, .btn-row button:active { transform: translateY(1px); }
+  button.primary { background: linear-gradient(135deg, #1d72b8, #239b92); border-color: transparent; color: #fff; }
+  button.primary:hover { filter: brightness(1.12); background: linear-gradient(135deg, #1d72b8, #239b92); }
+  button.good { background: #1b4d43; border-color: #2f8a78; color: #baf7e4; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .ctrl-group { border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 9px; }
+  .ctrl-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .ctrl-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #cfe2ff; display:flex; justify-content: space-between; align-items:center; }
+  .check-line { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text); cursor: pointer; user-select: none; }
+  .check-line input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+  .wl-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .wl-chip { display: inline-flex; align-items: center; gap: 5px; background: #0d1729; border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+  .wl-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th, td { padding: 6px 5px; border-bottom: 1px solid #233455; text-align: center; }
+  th { color: var(--muted); font-weight: 600; background: #121d33; position: sticky; top: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .table-scroll { overflow-x: auto; max-height: 260px; overflow-y: auto; }
+
+  .tasks { list-style: none; padding: 0; margin: 8px 0 0; }
+  .tasks li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; font-size: 12.5px; margin-bottom: 4px; background: #101b30; color: var(--muted); border: 1px solid transparent; }
+  .tasks li.done { background: rgba(94,242,184,.08); color: #c8f9e8; border-color: rgba(94,242,184,.28); }
+  .tasks li .box { flex: 0 0 auto; width: 17px; height: 17px; border-radius: 4px; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; margin-top: 2px; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #1b2d4d; color: #fff; border: 1px solid var(--accent); border-radius: 10px;
+    padding: 11px 20px; font-size: 13.5px; box-shadow: 0 10px 35px rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none; transition: all .22s; z-index: 999; max-width: min(680px, 92vw); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Tutorial styles */
+  .tut-wrap { max-width: 1120px; margin: 0 auto; }
+  .tut-toc { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 20px; margin-bottom: 18px; }
+  .tut-toc a { color: var(--accent); text-decoration: none; margin-right: 16px; font-size: 13.5px; display: inline-block; padding: 3px 0; }
+  .tut-toc a:hover { text-decoration: underline; }
+  .tut-sec { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; margin-bottom: 18px; }
+  .tut-sec h2 { font-size: 20px; margin: 0 0 12px; color: #bfe6ff; border-left: 4px solid var(--accent); padding-left: 10px; }
+  .tut-sec h3 { font-size: 16.5px; margin: 18px 0 8px; color: #d9ecff; }
+  .tut-sec p, .tut-sec li { font-size: 14.5px; color: #d7e3f7; }
+  .tut-sec ol, .tut-sec ul { padding-left: 22px; }
+  .tut-sec li { margin-bottom: 6px; }
+  .formula {
+    background: #0c1628; border: 1px solid #244068; border-left: 4px solid var(--accent2);
+    padding: 11px 16px; border-radius: 8px; margin: 12px 0; font-size: 16px; text-align: center; color: #eafff7;
+    overflow-x: auto;
+  }
+  .callout { background: rgba(76,195,255,.08); border: 1px solid rgba(76,195,255,.3); border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 13.5px; color: #d4eeff; }
+  .callout.warn { background: rgba(255,200,87,.08); border-color: rgba(255,200,87,.35); color: #ffe7b3; }
+  .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 12px 0; align-items: start; }
+  .fig-box { background: #0a1322; border: 1px solid #223554; border-radius: 10px; padding: 10px; text-align: center; }
+  .fig-cap { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .kbd { background: #223554; border: 1px solid #3a5582; border-radius: 4px; padding: 0 6px; font-family: monospace; font-size: 12px; color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="site-bar">
+    <a href="/">&larr; About me（Chang-Chun He）</a>
+    <span class="sep">|</span>
+    <a href="/labs/">大学物理实验演示</a>
+  </div>
+  <div class="header-inner">
+    <div>
+      <h1>分光计测量三棱镜折射率 · 虚拟仿真实验</h1>
+      <div class="subtitle">最小偏向角法 · 反射法测顶角 · 双游标读数 · 色散曲线 ｜ 内置完整实验操作教程</div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sim" id="tabBtnSim">虚拟实验台</button>
+      <button class="tab-btn" data-tab="tut" id="tabBtnTut">实验原理与操作教程</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ==================== SIM TAB ==================== -->
+<section id="tab-sim">
+  <div class="topbar">
+    <div class="field">
+      <label>实验项目</label>
+      <select id="modeSelect">
+        <option value="align">仪器调节练习（粗调 / 自准直 / 各半调节法）</option>
+        <option value="mindev" selected>最小偏向角法测折射率 n</option>
+        <option value="refl">反射法测三棱镜顶角 A</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>光源</label>
+      <select id="sourceSelect">
+        <option value="hg">低压汞灯（特征谱线）</option>
+        <option value="na">钠光灯（589.0 / 589.6 nm 双线）</option>
+        <option value="white">白光（连续光谱，观察色散）</option>
+        <option value="custom">单色光（自定义波长）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>三棱镜材料（色散模型）</label>
+      <select id="materialSelect">
+        <option value="f2">F2 火石玻璃（默认，色散较明显）</option>
+        <option value="k9">K9 光学玻璃（冕牌玻璃）</option>
+        <option value="zf2">ZF2 重火石玻璃（高折射率）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>棱镜顶角 A 设定值：<strong id="apexVal">60°</strong> <span style="font-weight:400;color:#9db1d4">（毛玻璃底面不参与折射）</span></label>
+      <input type="range" id="apexSlider" min="40" max="70" step="1" value="60">
+    </div>
+  </div>
+
+  <div class="sim-layout">
+    <!-- LEFT: views -->
+    <div>
+      <div class="optics-pair">
+        <div class="card">
+          <h2>仪器俯视图（光路图）</h2>
+          <div class="canvas-wrap">
+            <canvas id="topCanvas" width="900" height="640"></canvas>
+          </div>
+          <div class="status-bar">
+            <span class="pill" id="devPill">当前偏向角：—</span>
+            <span class="pill" id="minDevStatus">—</span>
+            <span class="pill">望远镜方位 α<sub>T</sub>：<strong id="telAzPill">0.00°</strong></span>
+            <span class="pill">载物台方位角 φ：<strong id="platAzPill">—</strong></span>
+          </div>
+          <div class="hint">操作：拖动外圈刻度环转动望远镜，拖动中央载物台旋转棱镜。寻找最小偏向角时，对准某条谱线后缓慢转动载物台，观察谱线减速、停止并“折返”。</div>
+        </div>
+
+        <div class="card">
+          <h2>望远镜目镜视场 <span class="tag">十字叉丝</span></h2>
+          <div class="canvas-wrap">
+            <canvas id="eyepieceCanvas" width="420" height="380"></canvas>
+          </div>
+          <div id="fovInfo" class="hint">—</div>
+          <div class="btn-row">
+            <label class="check-line"><input type="checkbox" id="devAid" checked> 显示对准偏差辅助</label>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)">
+            <div style="font-size:12px;color:#9db1d4;margin-bottom:4px">望远镜微调（对准叉丝）：</div>
+            <div class="btn-row tight-btns" style="margin-top:0">
+              <button class="tel-btn" data-d="-1">−1°</button>
+              <button class="tel-btn" data-d="-0.1666667">−10′</button>
+              <button class="tel-btn" data-d="-0.0166667">−1′</button>
+              <button class="tel-btn" data-d="0.0166667">+1′</button>
+              <button class="tel-btn" data-d="0.1666667">+10′</button>
+              <button class="tel-btn" data-d="1">+1°</button>
+            </div>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)">
+            <div style="font-size:12px;color:#9db1d4;margin-bottom:4px" id="quickPlatLabel">载物台微调（找谱线折返点）：</div>
+            <div class="btn-row tight-btns" style="margin-top:0">
+              <button class="plat-btn" data-d="-1">−1°</button>
+              <button class="plat-btn" data-d="-0.1666667">−10′</button>
+              <button class="plat-btn" data-d="-0.0166667">−1′</button>
+              <button class="plat-btn" data-d="0.0166667">+1′</button>
+              <button class="plat-btn" data-d="0.1666667">+10′</button>
+              <button class="plat-btn" data-d="1">+1°</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px">
+              <button class="btn" id="quickPlatLockBtn" style="flex:1.3">锁紧载物台</button>
+              <button class="btn" id="quickAimLineBtn" style="flex:1">对准所选谱线</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>刻度盘与双游标读数 <span class="tag">分度值 30′，游标精度 1′</span></h2>
+        <div class="vernier-box">
+          <div class="canvas-wrap">
+            <canvas id="vernierCanvas" width="580" height="380"></canvas>
+          </div>
+          <div class="btn-row" style="justify-content: space-between;">
+            <label class="check-line"><input type="checkbox" id="readoutAid" checked> 高亮重合刻线并显示读数</label>
+            <span style="font-size:12px;color:#9db1d4">两游标相隔 180°，按位移取平均消除偏心差</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: controls -->
+    <div>
+      <!-- Alignment wizard -->
+      <div class="card hidden" id="alignPanel" style="border-color:#3b8ea5">
+        <h2>分光计调节向导 <span class="tag" id="alignStepBadge">第 1 / 4 步</span></h2>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px">
+          <button class="btn align-step-tab" data-step="0" style="padding:6px 2px;font-size:12px">① 粗调</button>
+          <button class="btn align-step-tab" data-step="1" style="padding:6px 2px;font-size:12px">② 自准直</button>
+          <button class="btn align-step-tab" data-step="2" style="padding:6px 2px;font-size:12px">③ 各半法</button>
+          <button class="btn align-step-tab" data-step="3" style="padding:6px 2px;font-size:12px">④ 平行光</button>
+        </div>
+
+        <!-- Step 0: coarse -->
+        <div id="as0">
+          <div class="callout" style="margin:6px 0;font-size:12.5px"><strong>第一步：粗调（目测 + 找反射像）</strong><br>调节载物台调平螺钉和望远镜俯仰螺钉，使载物台大致水平、望远镜光轴大致水平；转动望远镜方位，让平面镜反射回来的<strong>绿色十字</strong>进入目镜视场（此阶段不要求与叉丝重合）。</div>
+          <div class="btn-row">
+            <button class="btn" id="coarseAssistBtn">辅助：把绿十字转入视场中央</button>
+          </div>
+          <div id="as0Status" class="hint" style="font-weight:600">—</div>
+        </div>
+
+        <!-- Step 1: autocollimation focus -->
+        <div id="as1" class="hidden">
+          <div class="callout" style="margin:6px 0;font-size:12.5px"><strong>第二步：调望远镜焦距于无穷远（自准直法）</strong><br>① 转<strong>目镜调焦</strong>使黑色十字分划丝先清晰；② 前后移动物镜调焦，使平面镜反射的<strong>绿色十字像</strong>也变清晰，并与分划叉丝之间无视差。</div>
+          <div class="ctrl-title">目镜调焦（调黑十字叉丝）<span id="eyeFocusVal" style="font-weight:400;color:#9db1d4">—</span></div>
+          <input type="range" id="eyeFocusSlider" min="0" max="100" step="0.5" value="34">
+          <div class="ctrl-title" style="margin-top:6px">望远镜物镜调焦（调绿十字像）<span id="scopeFocusVal" style="font-weight:400;color:#9db1d4">—</span></div>
+          <input type="range" id="scopeFocusSlider" min="0" max="100" step="0.5" value="30">
+          <div class="btn-row">
+            <button class="btn" id="focusAssistBtn">辅助：两者都调到清晰附近</button>
+          </div>
+          <div id="as1Status" class="hint" style="font-weight:600">—</div>
+        </div>
+
+        <!-- Step 2: half-adjustment -->
+        <div id="as2" class="hidden">
+          <div class="callout" style="margin:6px 0;font-size:12.5px"><strong>第三步：各半调节法（半调法）</strong><br>把当前面绿十字与上方调整叉丝的高度差 <strong>h 各调一半</strong>：先调望远镜俯仰螺钉消一半，再用载物台螺钉消另一半；然后<strong>旋转载物台 180°</strong> 换另一面反射检查，反复 2～3 轮直至两面都重合。<br><span style="color:#9db1d4">若绿十字左右方向偏离上方十字，可用目镜下方的“望远镜微调”使其左右也对齐。</span></div>
+          <div style="background:#0c1729;border:1px solid #263d63;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:8px">
+            当前检查：<strong id="halfCurFace" style="color:#5ef2b8">光学面 1</strong>（载物台旋转方位 φ = <span id="halfCurPhi">-90</span>°）<br>
+            面 1 绿十字偏差：<strong id="halfE1Text">—</strong> ｜ 面 2 偏差：<strong id="halfE2Text">—</strong>
+          </div>
+          <div class="btn-row" style="margin-top:0">
+            <button class="btn primary" id="halfScopeBtn" style="flex:1">望远镜俯仰螺钉：消一半</button>
+            <button class="btn primary" id="halfStageBtn" style="flex:1">载物台螺钉：消一半</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn good" id="halfFlipBtn" style="flex:1">↻ 旋转载物台 180°（换另一面）</button>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-title">手动俯仰误差微调 a（角分）<span id="halfAVal" style="font-weight:400;color:#9db1d4">—</span></div>
+            <input type="range" id="manualASlider" min="-45" max="45" step="0.5" value="24">
+            <div class="ctrl-title">手动平台倾角误差微调 b（角分）<span id="halfBVal" style="font-weight:400;color:#9db1d4">—</span></div>
+            <input type="range" id="manualBSlider" min="-45" max="45" step="0.5" value="-18">
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="halfResetAlignBtn">随机重置俯仰/水平误差</button>
+          </div>
+          <div id="as2Status" class="hint" style="font-weight:600">—</div>
+        </div>
+
+        <!-- Step 3: collimator -->
+        <div id="as3" class="hidden">
+          <div class="callout" style="margin:6px 0;font-size:12.5px"><strong>第四步：调平行光管出射平行光</strong><br>取下平面镜，把望远镜转到正对平行光管（直射方向 0° 附近）。① 调狭缝位置使出射狭缝像清晰（无视差 → 出射平行光）；② 旋转狭缝机构使狭缝<strong>竖直</strong>（平行于竖直叉丝）；③ 狭缝宽调至 1～2 mm，并让狭缝与竖直叉丝重合。</div>
+          <div class="ctrl-title">狭缝焦距位置（调平行光管焦距）<span id="colFocusVal" style="font-weight:400;color:#9db1d4">—</span></div>
+          <input type="range" id="colFocusSlider" min="0" max="100" step="0.5" value="30">
+          <div class="ctrl-title" style="margin-top:6px">狭缝倾角（调至 0° 竖直）<span id="slitAngleVal" style="font-weight:400;color:#9db1d4">—</span></div>
+          <input type="range" id="slitAngleSlider" min="-20" max="20" step="0.1" value="14">
+          <div class="ctrl-title" style="margin-top:6px">狭缝宽度 <span id="alignSlitVal" style="font-weight:400;color:#9db1d4">—</span></div>
+          <input type="range" id="alignSlitSlider" min="0.3" max="3" step="0.1" value="1.0">
+          <div class="btn-row">
+            <button class="btn" id="aimCollBtn">辅助：望远镜粗对平行光管</button>
+            <button class="btn" id="alignCollFocusBtn">辅助：调清狭缝</button>
+          </div>
+          <div id="as3Status" class="hint" style="font-weight:600">—</div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn primary" id="finishAlignBtn" style="width:100%;font-size:14px;padding:9px">完成仪器调节，进入最小偏向角测量 →</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:12px;padding-top:8px;border-top:1px dashed var(--border);justify-content:space-between">
+          <button class="btn" id="alignPrevBtn">← 上一步</button>
+          <button class="btn" id="resetAlignBtn">重置调节练习</button>
+          <button class="btn primary" id="alignNextBtn">下一步 →</button>
+        </div>
+        <div class="hint">提示：四个步骤可自由切换练习。也可使用右侧的载物台 / 望远镜方位按钮或键盘方向键辅助对准（望远镜方向键每次转 1′）。</div>
+      </div>
+
+      <div class="card" id="condCard">
+        <h2>实验条件与棱镜</h2>
+        <button class="btn" id="startAlignBtn" style="width:100%;margin-bottom:8px">先练习分光计调节（含各半调节法）→</button>
+        <div class="btn-row" style="margin-top:0">
+          <label class="check-line" style="font-size:13.5px;font-weight:600"><input type="checkbox" id="prismToggle" checked> 载物台上放置三棱镜</label>
+          <label class="check-line" style="font-size:13px"><input type="checkbox" id="showArcs" checked> 画偏向角弧线</label>
+        </div>
+        <div id="wlSection" style="margin-top:10px">
+          <div class="ctrl-title">参与测量的谱线（勾选）</div>
+          <div class="wl-grid" id="wlList"></div>
+        </div>
+        <div id="customWlRow" class="ctrl-group hidden">
+          <div class="ctrl-title">自定义波长 λ = <span id="customWlVal">546.1</span> nm</div>
+          <input type="range" id="customWl" min="380" max="720" step="0.1" value="546.1">
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-title">狭缝宽度（影响谱线粗细）<span id="slitVal">1.0 mm</span></div>
+          <input type="range" id="slitSlider" min="0.3" max="3" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div class="card" id="platCard">
+        <h2>载物台调节（转棱镜）</h2>
+        <label class="check-line" style="font-size:13px;margin-bottom:6px">
+          <input type="checkbox" id="platLock"> 锁紧载物台（测最小偏向角前请锁紧）
+        </label>
+        <div class="ctrl-title">平台方位微调 φ <span id="platDegText" style="font-weight:400;color:#9db1d4">—</span></div>
+        <input type="range" id="platSlider" min="-40" max="80" step="0.002" value="29">
+        <div class="btn-row">
+          <button class="plat-btn" data-d="-1">−1°</button>
+          <button class="plat-btn" data-d="-0.1666667">−10′</button>
+          <button class="plat-btn" data-d="-0.0166667">−1′</button>
+          <button class="plat-btn" data-d="0.0166667">+1′</button>
+          <button class="plat-btn" data-d="0.1666667">+10′</button>
+          <button class="plat-btn" data-d="1">+1°</button>
+        </div>
+        <div class="btn-row" id="platPresetBtns">
+          <button id="platNearMinBtn" class="btn">粗调到最小偏向角附近（辅助）</button>
+          <button id="platReflPosBtn" class="btn">转到反射法方位</button>
+        </div>
+        <div class="hint">方向键 <span class="kbd">↑</span> <span class="kbd">↓</span> 或 <span class="kbd">A</span> <span class="kbd">D</span> 也可微转载物台（步长 2′）。</div>
+      </div>
+
+      <div class="card" id="telCard">
+        <h2>望远镜调节（转角读数）</h2>
+        <div class="ctrl-title">望远镜方位角 <span id="telSliderLabel" style="font-weight:400;color:#9db1d4">0.000°</span></div>
+        <input type="range" id="telSlider" min="0" max="359.999" step="0.001" value="0">
+        <div class="btn-row">
+          <button class="tel-btn" data-d="-1">−1°</button>
+          <button class="tel-btn" data-d="-0.1666667">−10′</button>
+          <button class="tel-btn" data-d="-0.0166667">−1′</button>
+          <button class="tel-btn" data-d="0.0166667">+1′</button>
+          <button class="tel-btn" data-d="0.1666667">+10′</button>
+          <button class="tel-btn" data-d="1">+1°</button>
+        </div>
+        <div class="btn-row">
+          <button id="aimDirectBtn" class="btn">转向直射光方向</button>
+          <select id="aimLineSelect" style="width:auto;flex:1;min-width:110px;font-size:12px;padding:5px"></select>
+          <button id="aimLineBtn" class="btn">对准所选谱线（辅助）</button>
+        </div>
+        <div class="hint">键盘 <span class="kbd">←</span> <span class="kbd">→</span> 微调望远镜（步长 1′）。可按住上述微调按钮连续转动。</div>
+      </div>
+
+      <div class="card" id="dataCard">
+        <h2>数据记录与计算</h2>
+        <div id="mindevControls">
+          <div class="btn-row" style="margin-top:0">
+            <button id="recDirectBtn" class="btn primary">记录入射光方位 θ₀</button>
+          </div>
+          <div id="directInfo" class="hint" style="margin-top:4px">尚未记录 θ₀（移开棱镜，将望远镜对准平行光管直射光后记录）。</div>
+          <div class="btn-row">
+            <select id="recLineSelect" style="flex:1;font-size:12.5px"></select>
+            <button id="recMinBtn" class="btn good">记录该谱线最小偏向角位置</button>
+          </div>
+        </div>
+
+        <div id="reflControls" class="hidden">
+          <div class="btn-row" style="margin-top:0">
+            <button id="recRefl1Btn" class="btn primary">记录反射光束 1 位置 θ₁</button>
+            <button id="recRefl2Btn" class="btn primary">记录反射光束 2 位置 θ₂</button>
+          </div>
+          <div id="reflInfo" class="hint">未记录。让平行光斜射在顶角处，分别用望远镜接收两个折射面的反射光。</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">代入公式计算的顶角 A（度）<span class="tag" style="font-size:11px;color:#9db1d4">可由反射法填入</span></div>
+          <div class="btn-row" style="margin-top:0">
+            <input type="number" id="apexInput" value="60.000" step="0.001" min="30" max="80" style="flex:1">
+            <button id="useExactABtn" class="btn" title="填入棱镜真实顶角（检验用）">填入真值</button>
+          </div>
+        </div>
+
+        <div class="table-scroll" style="margin-top:10px">
+          <table>
+            <thead>
+              <tr><th>λ (nm)</th><th>θ₀</th><th>θ</th><th>δ<sub>min</sub></th><th>n 测量</th><th id="trueTh" class="hidden">n 标准</th><th></th></tr>
+            </thead>
+            <tbody id="measTableBody">
+              <tr><td colspan="7" style="color:#7f93b8">暂无记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="btn-row" style="margin-top:8px">
+          <label class="check-line" style="font-size:12px"><input type="checkbox" id="showTruth"> 显示标准 n 与误差自检</label>
+        </div>
+        <div class="btn-row">
+          <button id="fitBtn" class="btn">柯西拟合色散曲线</button>
+          <button id="exportCsvBtn" class="btn">导出 CSV</button>
+          <button id="clearMeasBtn" class="btn">清空数据</button>
+        </div>
+        <div id="fitInfo" class="hint"></div>
+        <div class="canvas-wrap" style="margin-top:8px">
+          <canvas id="fitPlotCanvas" width="370" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="card" id="taskCard">
+        <h2>引导式实验任务 <button id="resetTaskBtn" class="btn" style="font-size:11px;padding:3px 8px">重置进度</button></h2>
+        <ul class="tasks" id="taskList">
+          <li data-task="t0"><span class="box"></span><span>移去棱镜（取消勾选“放置三棱镜”），对准直射光并记录入射光方位 θ₀</span></li>
+          <li data-task="t1"><span class="box"></span><span>放回三棱镜，在望远镜视场中找到色散后的谱线（旋转载物台或望远镜）</span></li>
+          <li data-task="t2"><span class="box"></span><span>转动载物台寻找“折返点”（最小偏向角位置），并锁紧载物台</span></li>
+          <li data-task="t3"><span class="box"></span><span>用叉丝对准谱线中心，记录该谱线的 θ 与 δ<sub>min</sub></span></li>
+          <li data-task="t4"><span class="box"></span><span>至少测量 3 条不同波长谱线的最小偏向角</span></li>
+          <li data-task="t5"><span class="box"></span><span>点击“柯西拟合色散曲线”，完成折射率与色散测量</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TUTORIAL TAB ==================== -->
+<section id="tab-tut" class="hidden">
+<div class="tut-wrap">
+  <div class="tut-toc">
+    <strong style="margin-right:14px">目录：</strong>
+    <a href="#t1">1. 实验目的与仪器</a>
+    <a href="#t2">2. 测量原理与公式</a>
+    <a href="#t3">3. 仪器调节（重点）</a>
+    <a href="#t4">4. 测顶角 A</a>
+    <a href="#t5">5. 测最小偏向角 δmin</a>
+    <a href="#t6">6. 数据处理与误差</a>
+    <a href="#t7">7. 常见疑问与注意事项</a>
+  </div>
+
+  <div class="tut-sec" id="t1">
+    <h2>1. 实验目的与仪器结构</h2>
+    <p><strong>实验目的：</strong>① 掌握分光计的构造、调节原理和使用方法；② 用最小偏向角法测定三棱镜对不同波长单色光的折射率 n；③ 观察棱镜的色散现象，拟合柯西（Cauchy）色散曲线。</p>
+    <div class="fig-grid">
+      <div class="fig-box">
+        <svg viewBox="0 0 520 300" width="100%">
+          <circle cx="260" cy="155" r="118" fill="#13223c" stroke="#4cc3ff" stroke-width="2"/>
+          <circle cx="260" cy="155" r="96" fill="none" stroke="#3b5a8a" stroke-dasharray="3 4"/>
+          <polygon points="260,100 208,192 312,192" fill="rgba(110,210,255,.22)" stroke="#8be0ff" stroke-width="2"/>
+          <line x1="208" y1="192" x2="312" y2="192" stroke="#b9c7dc" stroke-width="4" stroke-dasharray="4 3"/>
+          <!-- collimator -->
+          <rect x="20" y="138" width="130" height="34" rx="6" fill="#28436e" stroke="#6ea8ff"/>
+          <rect x="10" y="132" width="16" height="46" rx="3" fill="#35568c" stroke="#6ea8ff"/>
+          <text x="52" y="160" fill="#e6eefc" font-size="13">平行光管</text>
+          <text x="8" y="126" fill="#9db1d4" font-size="11">狭缝 S</text>
+          <line x1="150" y1="155" x2="226" y2="155" stroke="#5ef2b8" stroke-width="2.5"/>
+          <!-- telescope -->
+          <g transform="translate(260,155) rotate(-42)">
+            <rect x="120" y="-18" width="140" height="36" rx="6" fill="#28436e" stroke="#6ea8ff"/>
+            <rect x="258" y="-23" width="14" height="46" rx="3" fill="#35568c"/>
+            <text x="145" y="5" fill="#e6eefc" font-size="13">望远镜</text>
+          </g>
+          <path d="M 226 155 L 296 129 L 390 90" fill="none" stroke="#ffc857" stroke-width="2.5"/>
+          <text x="352" y="205" fill="#9db1d4" font-size="12">读数圆盘（360°刻度盘 + 两个游标）</text>
+          <text x="220" y="278" fill="#9db1d4" font-size="12">载物台（下有 3 个调平螺钉，可升降与锁紧）</text>
+        </svg>
+        <div class="fig-cap">JJY 型分光计俯视结构示意图（平行光管固定，望远镜与载物台均可独立转动并读数）</div>
+      </div>
+      <div>
+        <p>分光计由四个核心部分组成：</p>
+        <ul>
+          <li><strong>平行光管</strong>：前端为可调宽狭缝 S，后端为凸透镜。调节狭缝到透镜的距离等于焦距时，出射的是<strong>平行光束</strong>。平行光管与底座固定。</li>
+          <li><strong>载物台</strong>：放置三棱镜或平面反射镜，下有 3 个调平螺钉（呈正三角形分布），可绕主轴旋转并可用螺钉锁紧。</li>
+          <li><strong>望远镜</strong>：用于接收平行光并精确测定其方向。本实验用<strong>自准直目镜（阿贝/高斯目镜）</strong>，内装十字分划板，可观察无穷远处的像（平行光）。</li>
+          <li><strong>读数装置</strong>：由 360° 刻度盘（最小分度 30′，即 0.5°）和固定在支架上的两个相隔 180° 的游标组成。游标 30 格对应主尺 29 格（14.5°），故每格 29′，<strong>分度精度为 1′</strong>。</li>
+        </ul>
+        <div class="callout"><strong>为什么用两个游标、怎样取平均？</strong> 刻度盘几何中心与仪器转轴之间存在偏心差，两个游标读数始终相差约 180°。<strong>不能把 θ₁ 与 θ₂ 直接相加除二</strong>（相差 180° 的平均没有意义）。标准做法是分别计算两个游标在两次位置间的角位移 Δθ<sub>Ⅰ</sub> 和 Δθ<sub>Ⅱ</sub>（各自注意跨 0° 环绕处理），再取平均：<strong>转角 Δθ = (|Δθ<sub>Ⅰ</sub>| + |Δθ<sub>Ⅱ</sub>|)/2</strong>。偏心引起的正负偏差在两次相减时相互抵消。若只表示某个位置的方位角，可用“θ₁ 与 (θ₂−180°) 的平均”表示。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tut-sec" id="t2">
+    <h2>2. 测量原理与公式</h2>
+    <h3>2.1 最小偏向角法测折射率 n</h3>
+    <div class="fig-grid">
+      <div class="fig-box">
+        <svg viewBox="0 0 430 300" width="100%">
+          <polygon points="215,45 75,265 355,265" fill="rgba(110,210,255,.15)" stroke="#8be0ff" stroke-width="2"/>
+          <!-- incident -->
+          <line x1="20" y1="130" x2="138" y2="160" stroke="#ffc857" stroke-width="2.5"/>
+          <line x1="138" y1="160" x2="259" y2="209" stroke="#5ef2b8" stroke-width="2.5"/>
+          <line x1="259" y1="209" x2="395" y2="292" stroke="#4cc3ff" stroke-width="2.5"/>
+          <!-- extensions & normals -->
+          <line x1="20" y1="130" x2="380" y2="243" stroke="#9db1d4" stroke-width="1.2" stroke-dasharray="5 4"/>
+          <line x1="138" y1="160" x2="92" y2="98" stroke="#9db1d4" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <line x1="138" y1="160" x2="206" y2="188" stroke="#9db1d4" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <line x1="259" y1="209" x2="206" y2="188" stroke="#9db1d4" stroke-width="1" stroke-dasharray="4 4" opacity="0"/>
+          <line x1="259" y1="209" x2="316" y2="188" stroke="#9db1d4" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <line x1="259" y1="209" x2="224" y2="245" stroke="#9db1d4" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <path d="M 355 243 A 225 225 0 0 1 363 227" fill="none" stroke="#ffc857" stroke-width="2"/>
+          <path d="M 382 239 A 200 200 0 0 0 388 260" fill="none" stroke="#ff8c69" stroke-width="2"/>
+          <text x="338" y="262" fill="#ffc857" font-size="14">δ</text>
+          <text x="70" y="140" fill="#e6eefc" font-size="13">i₁</text>
+          <text x="112" y="178" fill="#5ef2b8" font-size="13">r₁</text>
+          <text x="222" y="248" fill="#5ef2b8" font-size="13">r₂</text>
+          <text x="290" y="212" fill="#4cc3ff" font-size="13">i₂</text>
+          <text x="205" y="38" fill="#e6eefc" font-size="14">顶角 A</text>
+          <text x="195" y="292" fill="#9db1d4" font-size="11">底面（毛玻璃面，不作折射面）</text>
+        </svg>
+        <div class="fig-cap">光在顶角两侧抛光光学面（AB、AC）上的折射；向底边方向偏折</div>
+      </div>
+      <div>
+        <p>设光线以入射角 i₁ 射入折射面 AB，折射角为 r₁；在面 AC 上以入射角 r₂ 入射、折射角 i₂ 射出。由几何关系与折射定律（空气折射率取 1）：</p>
+        <div class="formula">
+          r₁ + r₂ = A 　　δ = (i₁ − r₁) + (i₂ − r₂) = i₁ + i₂ − A<br>
+          sin i₁ = n sin r₁ ，　n sin r₂ = sin i₂
+        </div>
+        <p>固定入射光方向、改变棱镜方位时，偏向角 δ 是 i₁ 的函数。对 δ(i₁) 求极值可得：当 <strong>i₁ = i₂（即 r₁ = r₂ = A/2，光路对称）</strong>时，δ 取最小值 δ<sub>min</sub>。此时：</p>
+        <div class="formula" style="font-size:19px;color:#fff;border-left-color:#ffc857">
+          n = sin[(A + δ<sub>min</sub>)/2] &nbsp;/&nbsp; sin(A/2)
+        </div>
+        <p><strong>为什么最小偏向角法测得准？</strong> 因为极值点附近 δ 对角度变化不敏感（dδ/di₁ = 0）：微微转动棱镜时谱线几乎不动，过了极值点谱线就会<strong>折返</strong>。这个“折返点”用肉眼观察非常敏锐，避免了入射角是否等于某个特定值的判断误差。</p>
+      </div>
+    </div>
+
+    <h3>2.2 反射法测三棱镜顶角 A</h3>
+    <p>让平行光管射出的平行光同时斜射到棱镜的顶角棱边附近，一部分光在折射面 AB 上反射，另一部分在 AC 上反射。由平面镜反射规律，<strong>两束反射光的夹角等于顶角的两倍（2A）</strong>。用望远镜分别测得两束反射光的方向角 θ₁、θ₂，则：</p>
+    <div class="formula">2A = |θ₁ − θ₂|（取小于 180° 的夹角，注意跨过 0° 时加 360°）　⇒　A = |θ₁ − θ₂| / 2</div>
+    <p>每个位置同样读取左右两个游标取平均以消除偏心差，重复测 3～5 次求平均值并估算不确定度。</p>
+
+    <h3>2.3 正常色散与柯西公式</h3>
+    <p>玻璃对不同波长的光折射率不同，波长越短 n 越大（紫光偏折最厉害、红光最弱），这就是<strong>色散</strong>。在可见光范围内可用柯西经验公式描述：</p>
+    <div class="formula">n(λ) = B + C / λ²</div>
+    <p>以 x = 1/λ² 为横坐标、n 为纵坐标作图应为一条直线，斜率为 C、截距为 B。本仿真用真实柯西系数模拟玻璃色散，可测量多条谱线后用页面上的“柯西拟合”按钮验证。</p>
+  </div>
+
+  <div class="tut-sec" id="t3">
+    <h2>3. 仪器调节（实验成败的关键，必看）</h2>
+    <p>刚拿到的分光计往往不满足测量条件：望远镜可能没对准无穷远、光轴不垂直于主轴、平行光管出射的不是平行光。规范调节分四步走：</p>
+    <div class="btn-row" style="margin:8px 0 14px">
+      <button class="btn primary" id="gotoAlignFromTut" style="font-size:13.5px;padding:8px 16px">到虚拟实验台动手练习这四步调节（含各半调节法）→</button>
+    </div>
+
+    <h3>第一步：粗调（目测法）</h3>
+    <p>用眼睛从仪器侧面观察，调节载物台下面的调平螺钉和望远镜的俯仰螺钉，使<strong>载物台台面大致水平、望远镜光轴大致水平</strong>（平行光管固定，通常出厂已调至水平）。这一步是为了后续用自准直法时，平面镜反射回来的光能进入望远镜视场。</p>
+
+    <h3>第二步：调望远镜焦距于无穷远（自准直法）</h3>
+    <div class="fig-grid">
+      <div class="fig-box">
+        <svg viewBox="0 0 260 210" width="100%">
+          <circle cx="130" cy="105" r="92" fill="#07110c" stroke="#5ef2b8" stroke-width="2"/>
+          <line x1="42" y1="105" x2="218" y2="105" stroke="#8be0ff" stroke-width="1.4"/>
+          <line x1="130" y1="17" x2="130" y2="193" stroke="#8be0ff" stroke-width="1.4"/>
+          <line x1="60" y1="55" x2="102" y2="55" stroke="#9db1d4" stroke-width="1.5"/>
+          <line x1="81" y1="36" x2="81" y2="74" stroke="#9db1d4" stroke-width="1.5"/>
+          <text x="60" y="28" fill="#9db1d4" font-size="11">调整用叉丝（上方横线）</text>
+          <!-- green cross -->
+          <g opacity="0.92">
+            <line x1="62" y1="126" x2="100" y2="126" stroke="#39ff88" stroke-width="3"/>
+            <line x1="81" y1="108" x2="81" y2="144" stroke="#39ff88" stroke-width="3"/>
+          </g>
+          <text x="118" y="136" fill="#39ff88" font-size="12">反射绿色十字像（有高度差）</text>
+        </svg>
+        <div class="fig-cap">自准直目镜视场：上方亮十字为调整叉丝，绿色十字为平面镜反射像</div>
+      </div>
+      <div>
+        <ol>
+          <li><strong>调节目镜</strong>：点亮望远镜上的小照明灯（绿色光源），旋转目镜外筒，直到从目镜里看清<strong>十字分划板上的叉丝</strong>（最清晰的刻线）。</li>
+          <li><strong>放置平面镜（或利用三棱镜的一个抛光面）</strong>紧贴望远镜物镜前，缓慢前后移动目镜筒（调焦），直到同时看清<strong>被反射回来的绿色十字像</strong>，且与叉丝之间<strong>无视差</strong>（眼睛左右晃动时二者无相对移动）。此时望远镜已聚焦于无穷远。</li>
+          <li>随后即可用平面镜的两个位置来校准望远镜光轴方向。</li>
+        </ol>
+        <div class="callout">在自准直调节中，三棱镜的两个抛光折射面也可以当作平面镜用（将棱镜放在载物台上代替平面镜）。注意三棱镜有一个底面是毛玻璃，<strong>毛玻璃面不能用来反射自准直</strong>，也不是折射光学面。</div>
+      </div>
+    </div>
+
+    <h3>第三步：调望远镜光轴垂直于仪器转轴 —— “各半调节法”（半调法）</h3>
+    <p>将平面镜（或棱镜抛光面）置于载物台上，假设视场中绿色十字像比上方调整叉丝低了 h（存在偏差）。<strong>不要一次把 h 全调到望远镜或全调到载物台上</strong>，而是各调一半：先把望远镜俯仰螺钉调 h/2，剩下的一半靠调节载物台调平螺钉消除。然后<strong>转动载物台 180°</strong>，用另一个光学面反射检查，若仍有偏差，重复上述“各调一半”，2～3 次后两面反射的绿十字都会与调整叉丝重合。</p>
+
+    <div class="card" style="background:#0d182b;margin:12px 0">
+      <h3 style="margin-top:0">互动演示：亲手体验“各半调节法”</h3>
+      <p style="font-size:13px;color:#9db1d4;margin:0 0 8px">设望远镜俯仰系统误差参数 a、载物台调平误差参数 b。光学面 1 的绿十字偏移为 a + b；载物台旋转 180° 后，载物台倾斜效果反向，光学面 2 的偏移变为 a − b。因此只在“一面”上把绿十字完全调好，转到另一面时偏差会重新出现！</p>
+      <div class="fig-grid" style="margin:6px 0">
+        <div class="fig-box" id="halfAdjBox1" style="position:relative">
+          <svg viewBox="0 0 240 170" width="100%" id="halfAdjSvg1"></svg>
+          <div class="fig-cap" id="halfAdjCap1">当前检查面</div>
+        </div>
+        <div class="fig-box">
+          <svg viewBox="0 0 240 170" width="100%" id="halfAdjSvg2"></svg>
+          <div class="fig-cap" id="halfAdjCap2">旋转 180° 后的另一光学面</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="halfBtnScope">望远镜俯仰螺钉：消除当前面偏差的一半</button>
+        <button class="btn primary" id="halfBtnStage">载物台调平螺钉：消除当前面偏差的一半</button>
+        <button class="btn" id="halfBtnFlip">旋转载物台 180°（换另一面检查）</button>
+        <button class="btn" id="halfBtnReset">随机重新制造误差</button>
+      </div>
+      <div id="halfAdjMsg" style="font-size:13px;color:#5ef2b8;margin-top:8px">—</div>
+    </div>
+
+    <h3>第四步：调平行光管发出平行光</h3>
+    <ol>
+      <li>点亮钠灯或汞灯，让光源照亮平行光管入口狭缝。把已调好的望远镜转到正对平行光管的位置（与平行光管在一条直线上），在望远镜目镜中寻找狭缝的像。</li>
+      <li>前后移动狭缝套筒（调节狭缝到准直透镜的距离）并固定，直到狭缝像<strong>十分清晰、无视差</strong>——此时狭缝位于透镜焦平面上，出射光为平行光。</li>
+      <li>旋转狭缝机构使狭缝<strong>竖直</strong>（与目镜中竖直叉丝平行）。调狭缝宽度至约 <strong>1～2 mm</strong>（太宽谱线粗、影响对准精度；太窄则亮度不足）。将狭缝像调到与竖直叉丝重合，锁紧望远镜。</li>
+    </ol>
+  </div>
+
+  <div class="tut-sec" id="t4">
+    <h2>4. 测量顶角 A（反射法详细步骤）</h2>
+    <ol>
+      <li>在虚拟实验台顶部把“实验项目”切换到 <strong>“反射法测三棱镜顶角 A”</strong>，勾选“放置三棱镜”。</li>
+      <li>放置棱镜时使<strong>顶角棱边大致正对平行光管</strong>（可点“转到反射法方位”自动摆到对称位置，也可自己旋转载物台练习）。让平行光同时照在顶角两侧的两个抛光光学面上。</li>
+      <li>先用肉眼沿两个反射方向粗略观察，判断反射光大致角度，再用望远镜寻找。转动望远镜对准<strong>左侧（上方）反射光束</strong>，微调使竖直叉丝与明亮狭缝像中心重合。</li>
+      <li>读取游标 I 和游标 II 的读数（本仿真会自动按 1′ 精度量化刻度盘读数），点击 <strong>“记录反射光束 1 位置 θ₁”</strong>。</li>
+      <li>转动望远镜到另一侧对准第二束反射光，同样对准叉丝、点击 <strong>“记录反射光束 2 位置 θ₂”</strong>。</li>
+      <li>系统自动算出 A = |θ₁ − θ₂|/2。点击 <strong>“将测得的 A 代入”</strong>（或手动填入顶角输入框），供下一步计算 n 使用。</li>
+    </ol>
+    <div class="callout warn"><strong>跨 0° 读数陷阱：</strong>若 θ₁ = 359°20′，θ₂ = 60°40′，直接相减会得到 −298°40′，正确做法是加上 360°：Δ = 360° − 359°20′ + 60°40′ = 61°20′。本仿真记录时自动按最小圆周夹角计算并展示结果。</div>
+  </div>
+
+  <div class="tut-sec" id="t5">
+    <h2>5. 测量最小偏向角 δmin（核心实验流程）</h2>
+    <ol>
+      <li><strong>先测入射光方向（零方向 θ₀）</strong>：先不放入三棱镜（在仿真中取消勾选“放置三棱镜”，真实实验把棱镜拿开）。转动望远镜正对平行光管，使竖直叉丝对准狭缝像中心，记录两个游标读数 θ₀、θ₀′，取平均得 θ₀。测完后恢复棱镜。</li>
+      <li><strong>摆放棱镜方位</strong>：把三棱镜放在载物台上，使光线射向一个抛光面（如 AB 面），顶角 A 的位置应让出射光大致偏向<strong>入射光方向的斜上方或斜下方</strong>（一般让顶角朝向背离入射平行光的方向偏置约 20°～30°，使出射光偏向角在 40°～60° 之间，望远镜既不与平行光管碰撞，也容易接收）。</li>
+      <li><strong>肉眼预找谱线（实用技巧）</strong>：转动望远镜前先用自己的眼睛在棱镜出射光一侧顺着光路看，找到明亮的有色谱线方向，再把望远镜转到大致那个方位，从目镜中寻找谱线。</li>
+      <li><strong>寻找最小偏向角（折返点）</strong>：松开载物台锁紧螺钉，望远镜对准某一条目标谱线（如汞绿线 546.1 nm）。缓慢转动载物台，观察视场中谱线的移动：
+        <ul>
+          <li>若谱线向偏向角<strong>增大</strong>的方向移动，说明转反了，反向转动载物台；</li>
+          <li>当谱线移动越来越慢，最终<strong>停住并反向运动（折返）</strong>时，折返位置就是该谱线的最小偏向角位置。</li>
+        </ul>
+      </li>
+      <li><strong>精密定位与锁紧</strong>：在折返点附近，先松开望远镜锁紧螺钉转望远镜跟踪谱线，再用载物台微调螺钉一点点逼近折返点，最后<strong>锁紧载物台</strong>，微调望远镜使竖直叉丝精确与谱线中心重合。</li>
+      <li><strong>读数记录</strong>：记录此时两游标读数 θ<sub>Ⅰ</sub>、θ<sub>Ⅱ</sub>，分别算出两游标相对入射光位置的变化量 |Δθ<sub>Ⅰ</sub>|、|Δθ<sub>Ⅱ</sub>|（跨 0° 加 360° 修正），取平均即得 <strong>δ<sub>min</sub> = (|Δθ<sub>Ⅰ</sub>| + |Δθ<sub>Ⅱ</sub>|)/2</strong>。仿真表格中的 θ₀、θ 两列显示的是位置角均值（θ₁ 与 θ₂−180° 的平均），δmin 列严格按上述双游标位移平均计算。</li>
+      <li><strong>换波长重复测量</strong>：注意！不同波长折射率不同，<strong>严格来说各有自己的最小偏向角位置</strong>。换一条谱线（如紫线 404.7 nm 或黄线 577.0 nm）时，应重新松开载物台微调找到该谱线自己的折返点，锁紧后再读 θ。入射光方向 θ₀ 不变，不必重测。测至少 3 个波长（推荐汞灯的紫 404.7、蓝 435.8、绿 546.1、黄 577.0/579.1 nm）即可拟合色散曲线。</li>
+    </ol>
+    <div class="callout">仿真辅助：顶部状态条会实时显示当前出射光的偏向角 δ，以及当前距离理论最小偏向角还差多少（勾选了“显示实时辅助”时），可用来检验你的“找折返点”手感。熟练后建议关掉辅助，只看目镜视场里的谱线折返。</div>
+  </div>
+
+  <div class="tut-sec" id="t6">
+    <h2>6. 数据处理与误差分析</h2>
+    <h3>6.1 折射率不确定度估算</h3>
+    <p>由 n = sin((A+δ<sub>min</sub>)/2) / sin(A/2)，若 A 与 δ<sub>min</sub> 相互独立，不确定度分别为 u<sub>A</sub>、u<sub>δ</sub>（求导后代入公式时角度须换算成弧度）。先写出两个偏导数（令 S = sin((A+δ<sub>min</sub>)/2)，C = cos((A+δ<sub>min</sub>)/2)，D = sin(A/2)）：</p>
+    <div class="formula">
+      ∂n/∂A = (C·D − S·cos(A/2)) / (2D²) ，　　∂n/∂δ<sub>min</sub> = C / (2D)<br>
+      u<sub>n</sub> = √[ (∂n/∂A · u<sub>A</sub>)² + (∂n/∂δ<sub>min</sub> · u<sub>δ</sub>)² ]
+    </div>
+    <p>由于 ∂n/∂δ 一般在 0.5～0.8 rad⁻¹ 量级，若测角不确定度 u<sub>δ</sub> 为 2′ ≈ 5.8×10⁻⁴ rad，则 u<sub>n</sub> 约为 3×10⁻⁴，通常可保证 n 有 4 位有效数字。</p>
+
+    <h3>6.2 主要系统误差与偶然误差来源</h3>
+    <ul>
+      <li><strong>未达到最小偏向角位置</strong>：不在 δ<sub>min</sub> 处测量会使测得的 δ 偏大，n 偏大。这是最常见误差。</li>
+      <li><strong>叉丝未与谱线中心对准 / 狭缝过宽</strong>：谱线太宽时边缘模糊，引入几角分误差。狭缝以清晰明亮且细窄为宜。</li>
+      <li><strong>刻度盘偏心差</strong>：只读一个游标会有系统误差，双游标取平均可消除。</li>
+      <li><strong>载物台锁紧后未固定 / 手轮空程（回程差）</strong>：读数过程中碰到载物台会改变光路；微调螺钉测量时应始终沿同一方向逼近目标，消除螺纹空程。</li>
+      <li><strong>跨 0° 角度计算错误</strong>：游标跨过 360°/0° 刻度时，方位角相减需加 360° 修正。</li>
+    </ul>
+  </div>
+
+  <div class="tut-sec" id="t7">
+    <h2>7. 常见疑问与注意事项</h2>
+    <ul>
+      <li><strong>问：最小偏向角测量需要读载物台的角度吗？</strong><br>不需要！载物台位置只用来把棱镜转到“最小偏向角状态”，最终公式里只用望远镜的两个方位读数（出射谱线方向与入射光方向）之差。</li>
+      <li><strong>问：为什么望远镜转过了 180° 对顶角测法有时不灵？</strong><br>反射法测顶角 A = |θ₁ − θ₂|/2 要求两束光确实是<strong>同一束平行光被两个相邻折射面直接反射</strong>的光。若棱镜摆得太偏，平行光只照到一个面上，就只能看到一条反射线，此时应松开载物台重新调整棱镜朝向顶角对着平行光管。</li>
+      <li><strong>问：三棱镜哪个面放光？</strong><br>等边（或等腰）三棱镜有两个抛光的光学折射面 AB、AC，以及底面 BC。底面常磨砂成毛玻璃（有时画标记），光应从两个抛光面一进一出，棱镜顶角 A 就是这两个光学面之间的夹角。</li>
+      <li><strong>问：用白光灯能看到什么？</strong><br>平行白光经棱镜色散展开成连续彩虹光谱（紫端偏向角最大、红端最小）。但在最小偏向角位置附近，各色光的折返点不同，会同时看到红端已折返、紫端仍在移动的现象，因此定量测量必须采用单色光谱线。</li>
+    </ul>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn primary" id="goSimBtn" style="font-size:15px;padding:10px 28px">回到虚拟实验台开始实验</button>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+// ---------------- Data ----------------
+const MATERIALS = {
+  f2:  { name: "F2 火石玻璃", B: 1.585, C: 9500 },
+  k9:  { name: "K9 光学玻璃", B: 1.5042, C: 4300 },
+  zf2: { name: "ZF2 重火石玻璃", B: 1.638, C: 12200 }
+};
+const SOURCES = {
+  hg: { lines: [
+    { wl: 404.7, name: "紫", color: "#8c52ff" },
+    { wl: 435.8, name: "蓝", color: "#2f7bff" },
+    { wl: 491.6, name: "青绿", color: "#20d8d0" },
+    { wl: 546.1, name: "绿", color: "#39ff6a" },
+    { wl: 577.0, name: "黄Ⅰ", color: "#ffe233" },
+    { wl: 579.1, name: "黄Ⅱ", color: "#ffc21c" }
+  ], defaultChecked: [404.7, 435.8, 546.1, 577.0, 579.1] },
+  na: { lines: [
+    { wl: 589.0, name: "钠D₁", color: "#ffb322" },
+    { wl: 589.6, name: "钠D₂", color: "#ff9d14" }
+  ], defaultChecked: [589.0, 589.6] }
+};
+
+function cauchyN(matKey, wlNm){
+  const m = MATERIALS[matKey];
+  return m.B + m.C / (wlNm * wlNm);
+}
+
+// ---------------- Math helpers ----------------
+const DEG = Math.PI / 180;
+function norm360(a){ a = a % 360; return a < 0 ? a + 360 : a; }
+function wrap180(a){ let d = (a + 180) % 360; if(d < 0) d += 360; return d - 180; }
+function angleDiff(a, b){ return Math.abs(wrap180(a - b)); }
+function norm(v){ const l = Math.hypot(v[0], v[1]) || 1; return [v[0]/l, v[1]/l]; }
+function dot(a,b){ return a[0]*b[0] + a[1]*b[1]; }
+function cross(a,b){ return a[0]*b[1] - a[1]*b[0]; }
+function rotP(p, deg){
+  const r = deg*DEG, c = Math.cos(r), s = Math.sin(r);
+  return [p[0]*c - p[1]*s, p[0]*s + p[1]*c];
+}
+function refract(d, N, n1, n2){
+  N = norm(N);
+  if(dot(d, N) > 0) N = [-N[0], -N[1]];
+  const cosi = -dot(N, d), eta = n1/n2;
+  const k = 1 - eta*eta*(1 - cosi*cosi);
+  if(k < 0) return null;
+  const c = eta*cosi - Math.sqrt(k);
+  return norm([eta*d[0] + c*N[0], eta*d[1] + c*N[1]]);
+}
+function reflectRay(d, N){
+  N = norm(N);
+  const dn = dot(d, N);
+  return norm([d[0] - 2*dn*N[0], d[1] - 2*dn*N[1]]);
+}
+function segHitT(p, d, a, b){
+  const v = [b[0]-a[0], b[1]-a[1]];
+  const den = cross(d, v);
+  if(Math.abs(den) < 1e-12) return null;
+  const w = [a[0]-p[0], a[1]-p[1]];
+  const t = cross(w, v)/den, u = cross(w, d)/den;
+  if(t > 1e-3 && u >= 1e-5 && u <= 1-1e-5) return { t, u };
+  return null;
+}
+function addP(a, b){ return [a[0]+b[0], a[1]+b[1]]; }
+function mulP(a, k){ return [a[0]*k, a[1]*k]; }
+function fmtDM(deg){
+  deg = norm360(deg);
+  let d = Math.floor(deg), m = (deg - d)*60;
+  m = Math.round(m);
+  if(m >= 60){ m = 0; d = (d + 1) % 360; }
+  return d + "°" + String(m).padStart(2, "0") + "′";
+}
+function fmtMin(mArc){
+  const sign = mArc < 0 ? "−" : "+";
+  return sign + Math.abs(mArc).toFixed(1) + "′";
+}
+function avgAngle(a, b){
+  const r = Math.atan2(Math.sin(a*DEG) + Math.sin(b*DEG), Math.cos(a*DEG) + Math.cos(b*DEG))/DEG;
+  return norm360(r);
+}
+
+// ---------------- Prism geometry & ray tracing ----------------
+// Default orientation (phi=0): apex points DOWN (base above), incident beam along +x from left.
+function makePrism(A, phi){
+  const al = A/2 * DEG, L = 100, r1 = (2/3)*L*Math.cos(al);
+  const base = [
+    [0, -r1],
+    [-L*Math.sin(al), -r1 + L*Math.cos(al)],
+    [ L*Math.sin(al), -r1 + L*Math.cos(al)]
+  ];
+  return { Va: rotP(base[0], phi), VL: rotP(base[1], phi), VR: rotP(base[2], phi) };
+}
+
+function traceMinDev(A, n, phi, yIn){
+  const { Va, VL, VR } = makePrism(A, phi);
+  const d = [1, 0];
+  const p0 = [-320, yIn];
+  const h1 = segHitT(p0, d, Va, VL);
+  if(!h1) return { ok:false, reason:"入射光未射到左侧光学面（请微转载物台）", p0, d0:d };
+  const p1 = addP(p0, mulP(d, h1.t));
+  const e1 = [VL[0]-Va[0], VL[1]-Va[1]];
+  const d1 = refract(d, [-e1[1], e1[0]], 1, n);
+  if(!d1) return { ok:false, reason:"第一面异常", p0, d0:d, p1 };
+  const p1b = addP(p1, mulP(d1, 0.05));
+  const candidates = [];
+  const hR = segHitT(p1b, d1, Va, VR);
+  if(hR) candidates.push({ t:hR.t, a:Va, b:VR, tag:"right" });
+  const hB = segHitT(p1b, d1, VL, VR);
+  if(hB) candidates.push({ t:hB.t, a:VL, b:VR, tag:"base" });
+  if(!candidates.length) return { ok:false, reason:"内部光线未找到出射面", p0, d0:d, p1, d1 };
+  candidates.sort((x,y)=>x.t-y.t);
+  const c = candidates[0];
+  const p2 = addP(p1b, mulP(d1, c.t));
+  const e2 = [c.b[0]-c.a[0], c.b[1]-c.a[1]];
+  const d2 = refract(d1, [-e2[1], e2[0]], n, 1);
+  if(!d2) return { ok:false, reason:"在第二面发生全反射", p0, d0:d, p1, d1, p2 };
+  if(c.tag === "base"){
+    const devB = Math.atan2(cross(d, d2), dot(d, d2))/DEG;
+    return { ok:false, reason:"光线射向毛玻璃底面（请反向微转载物台）", p0, d0:d, p1, d1, p2, d2, fromBase:true, dev: devB, outAngle: Math.atan2(d2[1], d2[0])/DEG };
+  }
+  const dev = Math.atan2(cross(d, d2), dot(d, d2))/DEG;
+  return { ok:true, p0, d0:d, p1, d1, p2, d2, dev, outAngle: Math.atan2(d2[1], d2[0])/DEG };
+}
+
+function traceReflection(A, phi){
+  const { Va, VL, VR } = makePrism(A, phi);
+  const faces = [
+    { tag:"faceA", a:Va, b:VL },
+    { tag:"faceB", a:Va, b:VR }
+  ];
+  const out = [];
+  for(const f of faces){
+    const ys = [];
+    for(let y = -60; y <= 60; y += 0.4){
+      const p = [-320, y], d = [1, 0];
+      // first hit among all 3 segments
+      let best = null, bestFace = null;
+      for(const seg of [{a:Va,b:VL,t:"A"},{a:Va,b:VR,t:"B"},{a:VL,b:VR,t:"base"}]){
+        const h = segHitT(p, d, seg.a, seg.b);
+        if(h && (!best || h.t < best.t)){ best = h; bestFace = seg.t; }
+      }
+      if(best && ((bestFace==="A" && f.tag==="faceA") || (bestFace==="B" && f.tag==="faceB"))){
+        ys.push({ y, p: addP(p, mulP(d, best.t)) });
+      }
+    }
+    if(ys.length >= 2){
+      const mid = ys[Math.floor(ys.length/2)];
+      const e = [f.b[0]-f.a[0], f.b[1]-f.a[1]];
+      const dir = reflectRay([1,0], [-e[1], e[0]]);
+      const top = ys[ys.length-1], bot = ys[0];
+      out.push({
+        tag: f.tag, p: mid.p, dir,
+        outAngle: Math.atan2(dir[1], dir[0])/DEG,
+        startTop: top.p, startBot: bot.p
+      });
+    }
+  }
+  return { Va, VL, VR, beams: out };
+}
+
+function analyticPhiMin(A, n){
+  const val = Math.min(0.999, n*Math.sin(A/2*DEG));
+  return Math.asin(val)/DEG - A/2;
+}
+function numericPhiMin(A, n, yIn){
+  const est = analyticPhiMin(A, n);
+  let bestPhi = est, bestDev = Infinity;
+  for(let dphi = -24; dphi <= 24; dphi += 0.1){
+    const phi = est + dphi;
+    const r = traceMinDev(A, n, phi, yIn);
+    if(r.ok && r.dev < bestDev){ bestDev = r.dev; bestPhi = phi; }
+  }
+  return { phi: bestPhi, dev: bestDev };
+}
+
+// ---------------- State ----------------
+const state = {
+  mode: "mindev",
+  source: "hg",
+  mat: "f2",
+  apex: 60,
+  customWl: 546.1,
+  checkedWl: new Set(SOURCES.hg.defaultChecked),
+  prismPresent: true,
+  showArcs: true,
+  slit: 1.0,
+  platPhi: 30,
+  platLock: false,
+  telAz: 0,
+  direct: null,
+  refl1: null,
+  refl2: null,
+  rows: [],
+  fit: null,
+  tasks: { t0:false, t1:false, t2:false, t3:false, t4:false, t5:false },
+  drag: null,
+  yIn: -23
+};
+const ECC1 = 0.031, ECC2 = -0.022; // dial eccentricity offsets (degrees) for the two verniers
+
+state.align = { step: 0, eyeFocus: 34, eyeBest: 68, scopeFocus: 30, scopeBest: 75, colFocus: 30, colBest: 70, a: 24, b: 12, slitAngle: 14, mirrorOn: true };
+
+function resetAlignParams(){
+  const prevStep = state.align ? state.align.step : 0;
+  state.align = {
+    step: prevStep,
+    eyeFocus: 34, eyeBest: 68,
+    scopeFocus: 30, scopeBest: 75,
+    colFocus: 30, colBest: 70,
+    a: 22 + (Math.random()*8 - 2), b: 10 + (Math.random()*8 - 2),
+    slitAngle: 14, mirrorOn: true
+  };
+}
+function alignFace(){
+  return Math.sin(state.platPhi * DEG) < 0 ? 1 : 2;
+}
+function alignReflectionInfo(){
+  const a = state.telAz;
+  const dIn = [Math.cos((a + 180)*DEG), Math.sin((a + 180)*DEG)];
+  const mDir = [Math.cos(state.platPhi*DEG), Math.sin(state.platPhi*DEG)];
+  const T = [320*Math.cos(a*DEG), 320*Math.sin(a*DEG)];
+  const h = segHitT(T, dIn, mulP(mDir, -74), mulP(mDir, 74));
+  const nA = [Math.cos((state.platPhi + 90)*DEG), Math.sin((state.platPhi + 90)*DEG)];
+  const nB = [Math.cos((state.platPhi - 90)*DEG), Math.sin((state.platPhi - 90)*DEG)];
+  const N = dot(dIn, nA) < dot(dIn, nB) ? nA : nB;
+  const dRef = reflectRay(dIn, N);
+  const beta = Math.atan2(dRef[1], dRef[0])/DEG;
+  return { hit: !!h, hitP: h ? addP(T, mulP(dIn, h.t)) : [0,0], dIn, dRef, beta };
+}
+function drawSoftLine(ctx, x1, y1, x2, y2, blur, color, baseW){
+  ctx.save();
+  ctx.strokeStyle = color;
+  if(blur > 0.5){
+    for(const k of [2.2, 1.5, 1.05]){
+      ctx.globalAlpha = 0.14;
+      ctx.lineWidth = baseW + blur*k*1.6;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = Math.max(0.45, 1 - blur*0.08);
+  ctx.lineWidth = baseW + blur*0.3;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.restore();
+}
+function drawAlignEyepieceContent(ctx, cx, cy, Rf){
+  const a = state.align;
+  const eyeB = Math.min(5.5, Math.abs(a.eyeFocus - a.eyeBest)*0.13);
+  if(a.mirrorOn){
+    const ri = alignReflectionInfo();
+    const dAz = wrap180(ri.beta - state.telAz);
+    const gx = cx + dAz * EYE_PX_PER_DEG;
+    const f = alignFace();
+    const e = f === 1 ? (a.a + a.b) : (a.a - a.b);
+    const yTarget = cy - 50;
+    const gy = yTarget + e * 1.15;
+    const scopeB = Math.min(7, Math.abs(a.scopeFocus - a.scopeBest)*0.17);
+    ctx.save();
+    if(ri.hit && Math.abs(gx - cx) < Rf + 40){
+      ctx.shadowColor = "#39ff88"; ctx.shadowBlur = scopeB > 1 ? 4 : 12;
+      drawSoftLine(ctx, gx-20, gy, gx+20, gy, scopeB, "#39ff88", 2.4);
+      drawSoftLine(ctx, gx, gy-20, gx, gy+20, scopeB, "#39ff88", 2.4);
+    }
+    ctx.restore();
+    state._alignInfo = { mirrorOn: true, gx, gy, e, eyeB, scopeB, yTarget, ri, f };
+  } else {
+    const delta = wrap180(0 - state.telAz);
+    const lx = cx + delta * EYE_PX_PER_DEG;
+    const colB = Math.min(7, Math.abs(a.colFocus - a.colBest)*0.17);
+    const tilt = a.slitAngle * DEG, L = 98;
+    const dx = Math.sin(tilt)*L, dy = Math.cos(tilt)*L;
+    ctx.save();
+    ctx.shadowColor = "#ffe28a"; ctx.shadowBlur = 10;
+    drawSoftLine(ctx, lx - dx, cy - dy, lx + dx, cy + dy, colB, "#ffe28a", 1.6 + state.slit*1.4);
+    ctx.restore();
+    state._alignInfo = { mirrorOn: false, lx, tilt: a.slitAngle, colB, eyeB };
+  }
+}
+function drawAlignReticle(ctx, cx, cy, Rf, eyeB){
+  ctx.strokeStyle = `rgba(150,225,255,${eyeB > 1 ? 0.45 : 0.85})`;
+  ctx.lineWidth = 1.1 + eyeB*0.35;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy-Rf); ctx.lineTo(cx, cy+Rf);
+  ctx.moveTo(cx-Rf, cy); ctx.lineTo(cx+Rf, cy);
+  ctx.stroke();
+  // upper adjustment crosshair
+  const yt = cy - 50;
+  drawSoftLine(ctx, cx-34, yt, cx+34, yt, eyeB, "#9de5ff", 1.3);
+  drawSoftLine(ctx, cx, yt-17, cx, yt+17, eyeB, "#9de5ff", 1.3);
+}
+
+function activeLines(){
+  if(state.source === "white"){
+    const arr = [];
+    for(let w = 405; w <= 700; w += 10){
+      arr.push({ wl: w, name: w+"nm", color: wavelengthToCss(w), continuous: true });
+    }
+    return arr;
+  }
+  if(state.source === "custom"){
+    return [{ wl: state.customWl, name: state.customWl.toFixed(1)+" nm", color: wavelengthToCss(state.customWl) }];
+  }
+  const src = SOURCES[state.source];
+  return src.lines.filter(l => state.checkedWl.has(l.wl));
+}
+function activeSingleLineForAim(){
+  const ls = activeLines();
+  if(state.source === "white"){
+    const target = parseFloat(document.getElementById("aimLineSelect").value);
+    const found = ls.find(l => Math.abs(l.wl - target) < 5);
+    return found || ls[Math.floor(ls.length/2)];
+  }
+  const sel = document.getElementById("aimLineSelect");
+  const wl = parseFloat(sel.value);
+  return ls.find(l => l.wl === wl) || ls[0];
+}
+
+function wavelengthToCss(w){
+  // approximate spectral color
+  let r=0,g=0,b=0;
+  if(w >= 380 && w < 440){ r = -(w-440)/60; b = 1; }
+  else if(w < 490){ g = (w-440)/50; b = 1; }
+  else if(w < 510){ g = 1; b = -(w-510)/20; }
+  else if(w < 580){ r = (w-510)/70; g = 1; }
+  else if(w < 645){ r = 1; g = -(w-645)/65; }
+  else { r = 1; }
+  const inten = w < 420 ? 0.55 + 0.45*(w-380)/40 : (w > 700 ? 0.5 : 1);
+  const toHex = v => Math.round(Math.min(1, Math.max(0, v*inten))*255).toString(16).padStart(2,"0");
+  return "#" + toHex(r) + toHex(g) + toHex(b);
+}
+
+function currentYIn(){
+  const refN = cauchyN(state.mat, 546.1);
+  const pm = analyticPhiMin(state.apex, refN);
+  const pr = makePrism(state.apex, pm);
+  return pr.Va[1] + 0.38*(pr.VL[1] - pr.Va[1]);
+}
+
+// ---------------- Vernier reading ----------------
+function readVernierAt(R){
+  const rn = norm360(R);
+  let m = Math.floor(rn*2)/2;
+  let k = Math.round((rn - m)*60);
+  if(k >= 30){ m = norm360(m + 0.5); k = 0; }
+  return { m, k, deg: norm360(m + k/60) };
+}
+function intervalFromPair(p1, p2){
+  // Standard double-vernier displacement average (eliminates eccentricity):
+  const dI = angleDiff(p1.a, p2.a);
+  const dII = angleDiff(p1.b, p2.b);
+  return (dI + dII) / 2;
+}
+function posMeanDeg(r1deg, r2deg){
+  // position angle for display: vernier I and (vernier II - 180 deg)
+  return avgAngle(r1deg, norm360(r2deg - 180));
+}
+
+// ---------------- UI helpers ----------------
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg, ms=3400){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), ms);
+}
+
+// ---------------- Wavelength list UI ----------------
+function renderWlList(){
+  const box = $("wlList");
+  box.innerHTML = "";
+  if(state.source === "white"){
+    box.innerHTML = '<span style="font-size:12px;color:#9db1d4">连续光谱（380–700 nm）：目镜中将看到彩虹色带，定量测量请切换汞灯。</span>';
+    return;
+  }
+  if(state.source === "custom"){
+    const item = { wl: state.customWl, name: "单色光" };
+    box.innerHTML = `<span class="wl-chip"><span class="wl-dot" style="background:${wavelengthToCss(state.customWl)}"></span>${item.wl.toFixed(1)} nm（单线）</span>`;
+    return;
+  }
+  for(const l of SOURCES[state.source].lines){
+    const lab = document.createElement("label");
+    lab.className = "wl-chip";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = state.checkedWl.has(l.wl);
+    cb.style.accentColor = l.color;
+    cb.addEventListener("change", ()=>{
+      if(cb.checked) state.checkedWl.add(l.wl);
+      else state.checkedWl.delete(l.wl);
+      if(state.checkedWl.size === 0){ state.checkedWl.add(l.wl); cb.checked = true; toast("至少保留一条谱线。"); }
+      state.fit = null;
+      renderWlSelects();
+      updateAll();
+    });
+    lab.appendChild(cb);
+    const dot = document.createElement("span");
+    dot.className = "wl-dot";
+    dot.style.background = l.color;
+    lab.appendChild(dot);
+    lab.appendChild(document.createTextNode(`${l.wl} ${l.name}`));
+    box.appendChild(lab);
+  }
+  renderWlSelects();
+}
+
+function renderWlSelects(){
+  const selAim = $("aimLineSelect"), selRec = $("recLineSelect");
+  const prevAim = selAim.value, prevRec = selRec.value;
+  selAim.innerHTML = ""; selRec.innerHTML = "";
+  let ls;
+  if(state.source === "white"){
+    ls = [404.7, 435.8, 491.6, 546.1, 577.0, 589.3, 632.8, 656.3].map(w=>({ wl:w, label:`${w} nm（近似）` }));
+  } else {
+    ls = activeLines().map(l => ({ wl:l.wl, label:`${l.wl.toFixed(1)} nm（${l.name}）` }));
+  }
+  for(const o of ls){
+    selAim.add(new Option(o.label, o.wl));
+    selRec.add(new Option(o.label, o.wl));
+  }
+  if([...selAim.options].some(o=>o.value===prevAim)) selAim.value = prevAim;
+  if([...selRec.options].some(o=>o.value===prevRec)) selRec.value = prevRec;
+}
+
+// ---------------- Top view rendering ----------------
+const topCanvas = $("topCanvas");
+function setupHiDPI(canvas){
+  if(!canvas.dataset.lw){
+    canvas.dataset.lw = canvas.getAttribute("width");
+    canvas.dataset.lh = canvas.getAttribute("height");
+    canvas.style.aspectRatio = canvas.dataset.lw + " / " + canvas.dataset.lh;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const bw = Math.round(parseFloat(canvas.dataset.lw) * dpr);
+  const bh = Math.round(parseFloat(canvas.dataset.lh) * dpr);
+  if(canvas.width !== bw || canvas.height !== bh){
+    canvas.width = bw; canvas.height = bh;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, width=2.2, head=9){
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const ang = Math.atan2(y2-y1, x2-x1);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head*Math.cos(ang-0.42), y2 - head*Math.sin(ang-0.42));
+  ctx.lineTo(x2 - head*Math.cos(ang+0.42), y2 - head*Math.sin(ang+0.42));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawTopView(){
+  const ctx = setupHiDPI(topCanvas);
+  const W = 900, H = 640, cx = 440, cy = 326, S = 1.12;
+  const Rscale = 268;
+  ctx.clearRect(0, 0, W, H);
+  const X = x => cx + x*S;
+  const Y = y => cy - y*S;
+
+  // background glow
+  const grd = ctx.createRadialGradient(cx, cy, 20, cx, cy, 330);
+  grd.addColorStop(0, "#13243f"); grd.addColorStop(1, "#070d18");
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+  // outer dial ring
+  ctx.strokeStyle = "#36517d"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, Rscale, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, Rscale-32, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "rgba(22,36,60,0.35)";
+  ctx.beginPath(); ctx.arc(cx, cy, Rscale, 0, Math.PI*2); ctx.arc(cx, cy, Rscale-32, 0, Math.PI*2, true); ctx.fill("evenodd");
+
+  for(let deg = 0; deg < 360; deg++){
+    const rad = deg*DEG;
+    const len = deg % 10 === 0 ? 15 : (deg % 5 === 0 ? 11 : 7);
+    const r1 = Rscale, r2 = Rscale - len;
+    ctx.strokeStyle = deg % 10 === 0 ? "#8fb6ea" : "#4c6b9c";
+    ctx.lineWidth = deg % 10 === 0 ? 1.4 : 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + r1*Math.cos(rad), cy - r1*Math.sin(rad));
+    ctx.lineTo(cx + r2*Math.cos(rad), cy - r2*Math.sin(rad));
+    ctx.stroke();
+    if(deg % 30 === 0){
+      const rl = Rscale - 24;
+      ctx.fillStyle = "#7f9cc9"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(deg), cx + rl*Math.cos(rad), cy - rl*Math.sin(rad));
+    }
+  }
+
+  // vernier zero markers on dial (fixed with telescope arm)
+  for(const off of [0, 180]){
+    const a = (state.telAz + off)*DEG;
+    const rx = Math.cos(a), ry = -Math.sin(a);
+    ctx.strokeStyle = "#ffc857"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + (Rscale+6)*rx, cy + (Rscale+6)*ry);
+    ctx.lineTo(cx + (Rscale-32)*rx, cy + (Rscale-32)*ry);
+    ctx.stroke();
+    const lxV = cx + (Rscale+20)*rx, lyV = cy + (Rscale+20)*ry;
+    ctx.fillStyle = "rgba(7,13,24,0.92)";
+    ctx.fillRect(lxV - 22, lyV - 9, 44, 14);
+    ctx.fillStyle = "#ffc857"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(off===0 ? "游标I" : "游标II", lxV, lyV + 3);
+  }
+
+  // reference 0-degree direction (direct beam line extension, dashed)
+  ctx.save();
+  ctx.setLineDash([4, 6]); ctx.strokeStyle = "rgba(160,190,235,0.28)"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(X(-180), Y(state.yIn)); ctx.lineTo(X(265), Y(state.yIn)); ctx.stroke();
+  ctx.restore();
+
+  // stage circle (rotates with phi)
+  ctx.save();
+  ctx.strokeStyle = state.platLock ? "#5ef2b8" : "#5474a6";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 102, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "rgba(30,50,85,0.5)"; ctx.fill();
+  // leveling screws & stage ticks rotate with platform
+  for(let k=0; k<3; k++){
+    const a = (state.platPhi + 90 + k*120)*DEG;
+    ctx.fillStyle = "#4b6b9c";
+    ctx.beginPath(); ctx.arc(cx + 88*Math.cos(a), cy - 88*Math.sin(a), 5, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Collimator (fixed along horizontal line y = yIn)
+  const colY = Y(state.yIn);
+  ctx.fillStyle = "#243b61"; ctx.strokeStyle = "#6ea8ff"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.roundRect(42, colY-20, 175, 40, 6); ctx.fill(); ctx.stroke();
+  // lens icon
+  ctx.fillStyle = "rgba(130,215,255,0.45)";
+  ctx.beginPath(); ctx.ellipse(214, colY, 6, 24, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#8be0ff"; ctx.stroke();
+  // slit box & light source
+  ctx.fillStyle = "#31507f";
+  ctx.beginPath(); ctx.roundRect(26, colY-30, 20, 60, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffc857";
+  ctx.beginPath(); ctx.arc(14, colY, 9, 0, Math.PI*2); ctx.fill();
+  ctx.shadowColor = "#ffc857"; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.arc(14, colY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#cfe2ff"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("平行光管", 90, colY - 48);
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11px sans-serif";
+  ctx.fillText("狭缝+光源", 32, colY + 46);
+
+  // Prism geometry
+  const pr = makePrism(state.apex, state.platPhi);
+  const P = p => [X(p[0]), Y(p[1])];
+
+  // incident parallel beam bundle (subtle edges)
+  if(state.prismPresent){
+    const yBand = 9;
+    ctx.strokeStyle = "rgba(120,220,255,0.12)"; ctx.lineWidth = 1;
+    for(const dy of [-yBand, yBand]){
+      ctx.beginPath(); ctx.moveTo(X(-200), Y(state.yIn+dy)); ctx.lineTo(X(-40), Y(state.yIn+dy)); ctx.stroke();
+    }
+  }
+
+  let raysInfo = [];
+  let directOutAngle = 0;
+  let directOk = false;
+
+  if(state.mode === "align"){
+    const al = state.align;
+    if(al.mirrorOn){
+      // collimator standby faint beam
+      ctx.save(); ctx.setLineDash([4,6]); ctx.strokeStyle = "rgba(255,226,138,0.28)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(218, colY); ctx.lineTo(X(-45), colY); ctx.stroke(); ctx.restore();
+      // autocollimation path from telescope to mirror and reflected return
+      const ri = alignReflectionInfo();
+      const hp = [X(ri.hitP[0]), Y(ri.hitP[1])];
+      const pEnd = [X(ri.hitP[0] + ri.dRef[0]*300), Y(ri.hitP[1] + ri.dRef[1]*300)];
+      const pInStart = [cx + (240)*Math.cos(state.telAz*DEG), cy - (240)*Math.sin(state.telAz*DEG)];
+      ctx.save();
+      ctx.shadowColor = "#5ef2b8"; ctx.shadowBlur = 10;
+      ctx.strokeStyle = "rgba(94,242,184,0.9)"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(pInStart[0], pInStart[1]); ctx.lineTo(hp[0], hp[1]); ctx.stroke();
+      ctx.strokeStyle = "#9dffb8"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(hp[0], hp[1]); ctx.lineTo(pEnd[0], pEnd[1]); ctx.stroke();
+      ctx.restore();
+      // mirror body on stage
+      const mDir = [Math.cos(state.platPhi*DEG), Math.sin(state.platPhi*DEG)];
+      const m1 = P(mulP(mDir, -72)), m2 = P(mulP(mDir, 72));
+      ctx.strokeStyle = "#2a3f63"; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(m1[0],m1[1]); ctx.lineTo(m2[0],m2[1]); ctx.stroke();
+      ctx.strokeStyle = "#bfefff"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(m1[0],m1[1]); ctx.lineTo(m2[0],m2[1]); ctx.stroke();
+      // label mirror perpendicular offset
+      const mx = (m1[0]+m2[0])/2, my = (m1[1]+m2[1])/2;
+      ctx.fillStyle = "#bfefff"; ctx.font = "12.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("双面平面镜", mx + 58, my - 42);
+      ctx.fillStyle = "#7fb2ff"; ctx.font = "11px sans-serif";
+      ctx.fillText("当前面对望远镜的是面 " + alignFace(), mx - 25, my + 62);
+    } else {
+      // collimator alignment: parallel vs non-parallel beam
+      const colSharp = Math.abs(al.colFocus - al.colBest) <= 5;
+      if(colSharp){
+        drawArrow(ctx, 220, colY, 680, colY, "#ffe28a", 3.2, 12);
+        ctx.fillStyle = "#ffe28a"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("平行出射光束（狭缝位于准直透镜焦平面）", 470, colY - 14);
+      } else {
+        // draw converging/diverging fan to indicate non-parallel beam
+        ctx.save(); ctx.strokeStyle = "rgba(255,226,138,0.85)"; ctx.lineWidth = 1.6;
+        const focusDist = 330 + Math.abs(al.colFocus - al.colBest)*9;
+        const fx = 218 + focusDist;
+        const below = al.colFocus < al.colBest; // focus position illustration
+        ctx.beginPath();
+        ctx.moveTo(218, colY-15); ctx.lineTo(fx, colY); ctx.lineTo(720, below ? colY+28 : colY-10);
+        ctx.moveTo(218, colY+15); ctx.lineTo(fx, colY); ctx.lineTo(720, below ? colY-28 : colY+10);
+        ctx.stroke(); ctx.restore();
+        ctx.fillStyle = "#ffc857"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("狭缝偏离焦平面 → 出射光非平行（请调狭缝位置使光束平行）", 440, colY - 26);
+      }
+    }
+  } else if(!state.prismPresent){
+    // direct parallel beam straight across
+    drawArrow(ctx, 220, colY, 660, colY, "#ffe28a", 3.2, 12);
+    directOk = true; directOutAngle = 0;
+    ctx.fillStyle = "#ffe28a"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("平行入射光（直射方向）", 470, colY - 14);
+  } else if(state.mode === "mindev"){
+    // trace each active wavelength
+    const lines = activeLines();
+    if(state.source === "white"){
+      for(const l of lines){
+        const n = cauchyN(state.mat, l.wl);
+        const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+        if(r.ok){
+          ctx.strokeStyle = l.color; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(P(r.p1)[0], P(r.p1)[1]); ctx.lineTo(P(r.p2)[0], P(r.p2)[1]);
+          const e2 = [r.d2[0], r.d2[1]];
+          ctx.lineTo(P(addP(r.p2, mulP(e2, 250)))[0], P(addP(r.p2, mulP(e2, 250)))[1]);
+          ctx.stroke(); ctx.globalAlpha = 1;
+        }
+      }
+      // draw one main incident ray
+      drawArrow(ctx, 218, colY, X(-25), colY, "#ffe28a", 2.8, 10);
+    } else {
+      // incident beam
+      drawArrow(ctx, 218, colY, 330, colY, "#ffe28a", 3, 10);
+      let firstTraced = null;
+      for(const l of lines){
+        const n = cauchyN(state.mat, l.wl);
+        const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+        if(r.ok){
+          if(!firstTraced) firstTraced = r;
+          const p1 = P(r.p1), p2 = P(r.p2);
+          const pEnd = P(addP(r.p2, mulP(r.d2, 300)));
+          ctx.save();
+          ctx.shadowColor = l.color; ctx.shadowBlur = 10;
+          ctx.strokeStyle = l.color; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(pEnd[0], pEnd[1]); ctx.stroke();
+          ctx.restore();
+          raysInfo.push({ wl: l.wl, name: l.name, color: l.color, outAngle: norm360(r.outAngle), dev: r.dev, r });
+        } else {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,120,120,0.45)"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(X(r.p1 ? r.p1[0] : -20), Y(r.p1 ? r.p1[1] : 0));
+          const end = r.p2 ? r.p2 : addP(r.p1 || [0,0], mulP(r.d1 || [1,0], 60));
+          ctx.lineTo(X(end[0]), Y(end[1])); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "rgba(255,150,150,0.8)"; ctx.font = "11px sans-serif";
+          if(!r.ok && lines.length <= 3) ctx.fillText(r.reason, X(-70), Y(-85));
+        }
+      }
+      // incident segment from collimator to prism
+      if(firstTraced){
+        drawArrow(ctx, 218, colY, P(firstTraced.p1)[0]-4, P(firstTraced.p1)[1], "#ffe28a", 2.8, 9);
+        if(state.showArcs){
+          // deviation arc between horizontal (0°) and firstTraced outgoing angle
+          const r0 = firstTraced;
+          const a0 = 0, a1 = r0.outAngle;
+          // arc at exit point p2 between incident extension and outgoing ray
+          const Rarc = 64;
+          const ex = X(r0.p2[0]), ey = Y(r0.p2[1]);
+          ctx.strokeStyle = "#ffc857"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(ex, ey, Rarc, -a0*DEG, -a1*DEG, true); ctx.stroke();
+          ctx.fillStyle = "#ffc857"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+          const midA = (a0+a1)/2 * DEG;
+          ctx.fillText("δ", ex + (Rarc+12)*Math.cos(midA), ey - (Rarc+12)*Math.sin(midA));
+          // dashed incident extension past exit point
+          ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle = "rgba(255,226,138,0.55)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(P(r0.p2)[0] - 120, P(r0.p2)[1]); ctx.lineTo(P(r0.p2)[0] + 110, P(r0.p2)[1]); ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  } else {
+    // reflection mode
+    const tr = traceReflection(state.apex, state.platPhi);
+    // incoming band of parallel rays
+    ctx.strokeStyle = "rgba(255,226,138,0.7)"; ctx.lineWidth = 1.6;
+    for(const y of [-11, -5.5, 0, 5.5, 11]){
+      const d = [1,0];
+      // find first hit
+      let bestT = 400, hp = null;
+      for(const [a,b] of [[tr.Va,tr.VL],[tr.Va,tr.VR],[tr.VL,tr.VR]]){
+        const h = segHitT([-320,y], d, a, b);
+        if(h && h.t < bestT){ bestT = h.t; hp = addP([-320,y], mulP(d,h.t)); }
+      }
+      drawArrow(ctx, 218, Y(y), hp ? X(hp[0])-3 : 380, hp ? Y(hp[1]) : Y(y), "#ffe28a", 1.8, 6);
+    }
+    for(const b of tr.beams){
+      const s1 = P(b.startTop), s2 = P(b.startBot);
+      const e1 = P(addP(b.startTop, mulP(b.dir, 300)));
+      const e2 = P(addP(b.startBot, mulP(b.dir, 300)));
+      ctx.save();
+      ctx.shadowColor = "#8be0ff"; ctx.shadowBlur = 8;
+      ctx.strokeStyle = "#9fe8ff"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(s1[0],s1[1]); ctx.lineTo(e1[0],e1[1]); ctx.moveTo(s2[0],s2[1]); ctx.lineTo(e2[0],e2[1]); ctx.stroke();
+      ctx.restore();
+      // fill faint fan between
+      ctx.fillStyle = "rgba(140,225,255,0.10)";
+      ctx.beginPath(); ctx.moveTo(s1[0],s1[1]); ctx.lineTo(e1[0],e1[1]); ctx.lineTo(e2[0],e2[1]); ctx.lineTo(s2[0],s2[1]); ctx.closePath(); ctx.fill();
+      // angle label
+      ctx.fillStyle = "#9fe8ff"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+      const midP = P(addP(b.p, mulP(b.dir, 185)));
+      ctx.fillText("反射光", midP[0], midP[1] - 10);
+    }
+    raysInfo = tr.beams.map((b, i) => ({ wl: null, label: "反射光"+(i+1), color: "#9fe8ff", outAngle: norm360(b.outAngle) }));
+  }
+
+  // draw prism body
+  if(state.prismPresent && state.mode !== 'align'){
+  ctx.save();
+  ctx.fillStyle = "rgba(110, 200, 255, 0.16)";
+  ctx.strokeStyle = "#8be0ff"; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  const va = P(pr.Va), vl = P(pr.VL), vr = P(pr.VR);
+  ctx.moveTo(va[0], va[1]); ctx.lineTo(vl[0], vl[1]); ctx.lineTo(vr[0], vr[1]); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // ground glass base
+  ctx.strokeStyle = "#b8c6dc"; ctx.lineWidth = 4; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(vl[0], vl[1]); ctx.lineTo(vr[0], vr[1]); ctx.stroke();
+  ctx.setLineDash([]);
+  // optical face labels
+  ctx.fillStyle = "#bfe9ff"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("A", va[0] + (va[0]-cx)*0.35, va[1] + (va[1]-cy)*0.35 + 14);
+  ctx.fillText("B", vl[0] - 14, vl[1] + 12);
+  ctx.fillText("C", vr[0] + 14, vr[1] + 12);
+  ctx.restore();
+  }
+
+  // Draw Telescope arm at azimuth telAz
+  const az = state.telAz * DEG;
+  const perpX = Math.sin(az), perpY = Math.cos(az);
+  const ptTel = (r, s) => [cx + r*Math.cos(az) + s*perpX, cy - r*Math.sin(az) + s*perpY];
+  function polyTel(r1, r2, w1, w2, fill, stroke){
+    ctx.fillStyle = fill; ctx.strokeStyle = stroke || "#7fb2ff"; ctx.lineWidth = 1.6;
+    const a = ptTel(r1,-w1), b = ptTel(r2,-w2), c = ptTel(r2,w2), d = ptTel(r1,w1);
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.lineTo(d[0],d[1]); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+  // pointer line from telescope objective into field
+  ctx.save(); ctx.setLineDash([3,5]); ctx.strokeStyle = "rgba(140,200,255,0.45)"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); const l1 = ptTel(Rscale-28, 0), l2 = ptTel(60, 0); ctx.moveTo(l1[0],l1[1]); ctx.lineTo(l2[0],l2[1]); ctx.stroke();
+  ctx.restore();
+  polyTel(Rscale - 26, Rscale + 56, 18, 18, "#28436e");
+  polyTel(Rscale + 56, Rscale + 74, 11, 11, "#35568c");
+  // crosshair tick mark on objective rim
+  ctx.fillStyle = "#9fe8ff"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+  const tl = ptTel(Rscale + 104, 0);
+  ctx.fillText("望远镜 αT=" + state.telAz.toFixed(1) + "°", tl[0], tl[1]);
+
+  // update state for checklist t1 (spectrum visible in eyepiece handled in eyepiece draw)
+  state._raysInfo = raysInfo;
+  state._directOk = directOk;
+  state._directOutAngle = directOutAngle;
+}
+
+// ---------------- Eyepiece view ----------------
+const EYE_PX_PER_DEG = 40; // ~±4.6 deg radius
+function drawEyepiece(){
+  const canvas = $("eyepieceCanvas");
+  const ctx = setupHiDPI(canvas);
+  const W = 420, H = 380, cx = 210, cy = 184, Rf = 166;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#0a1322"; ctx.fillRect(0,0,W,H);
+
+  // outer ring
+  ctx.fillStyle = "#050a08";
+  ctx.beginPath(); ctx.arc(cx, cy, Rf+7, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#4d6c99"; ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, Rf, 0, Math.PI*2); ctx.clip();
+  ctx.fillStyle = "#050908"; ctx.fillRect(cx-Rf, cy-Rf, Rf*2, Rf*2);
+
+  const linesOnScreen = [];
+  const telAz = state.telAz;
+
+  if(state.mode === "align"){
+    drawAlignEyepieceContent(ctx, cx, cy, Rf);
+  } else if(state.mode === "mindev"){
+    if(!state.prismPresent){
+      // direct beam slit image at outAngle 0
+      const delta = wrap180(0 - telAz); // how far beam direction beta is CCW from telescope azimuth
+      const lx = cx + delta*EYE_PX_PER_DEG;
+      drawSlitLine(ctx, lx, cy, "#ffe28a", 8 + state.slit*3, Rf, state.slit);
+      linesOnScreen.push({ label:"直射狭缝像", lx, delta });
+    } else if(state.source === "white"){
+      // continuous spectrum band: draw colored narrow strips for each wavelength trace
+      const vis = [];
+      for(let wl = 390; wl <= 710; wl += 2){
+        const n = cauchyN(state.mat, wl);
+        const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+        if(!r.ok) continue;
+        const beta = r.outAngle;
+        const delta = wrap180(beta - telAz);
+        const lx = cx + delta*EYE_PX_PER_DEG;
+        if(Math.abs(lx - cx) < Rf + 10){
+          ctx.strokeStyle = wavelengthToCss(wl); ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(lx, cy - 105); ctx.lineTo(lx, cy + 105); ctx.stroke();
+          vis.push(wl);
+        }
+      }
+      state._whiteVis = vis.length ? [vis[0], vis[vis.length-1]] : null;
+    } else {
+      for(const l of activeLines()){
+        const n = cauchyN(state.mat, l.wl);
+        const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+        if(!r.ok) continue;
+        const beta = r.outAngle;
+        const delta = wrap180(beta - telAz);
+        const lx = cx + delta*EYE_PX_PER_DEG;
+        if(Math.abs(lx - cx) <= Rf + 8){
+          drawSlitLine(ctx, lx, cy, l.color || wavelengthToCss(l.wl), 6 + state.slit*2.5, Rf, state.slit);
+          linesOnScreen.push({ label: l.wl.toFixed(1)+" nm", lx, delta, wl: l.wl, color: l.color });
+        }
+      }
+    }
+  } else {
+    // reflection mode
+    if(!state.prismPresent){
+      const delta = wrap180(0 - telAz);
+      const lx = cx + delta*EYE_PX_PER_DEG;
+      drawSlitLine(ctx, lx, cy, "#ffe28a", 7 + state.slit*2.5, Rf, state.slit);
+      linesOnScreen.push({ label:"直射光", lx, delta });
+    } else {
+      const tr = traceReflection(state.apex, state.platPhi);
+      tr.beams.forEach((b, i) => {
+        const delta = wrap180(b.outAngle - telAz);
+        const lx = cx + delta*EYE_PX_PER_DEG;
+        if(Math.abs(lx - cx) <= Rf + 8){
+          drawSlitLine(ctx, lx, cy, "#b5ecff", 7 + state.slit*2.5, Rf, state.slit);
+          linesOnScreen.push({ label: "反射光 "+(i+1), lx, delta });
+        }
+      });
+    }
+  }
+
+  // crosshair wires
+  if(state.mode === "align"){
+    const devPill = $("devPill"), msPill = $("minDevStatus");
+    drawAlignReticle(ctx, cx, cy, Rf, state._alignInfo.eyeB || 0);
+    ctx.restore();
+    ctx.fillStyle = "#8ea6cc"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(state.align.mirrorOn
+      ? "青色十字 = 分划叉丝与上方调整叉丝（目标）｜ 绿色十字 = 自准直反射像"
+      : "黄色亮线 = 平行光管狭缝像 ｜ 青色亮线 = 目镜分划叉丝", cx, H - 10);
+    const fovA = $("fovInfo"), inf = state._alignInfo;
+    const am = alignMetrics();
+    if(inf.mirrorOn){
+      if(Math.abs(inf.gx - cx) > Rf - 12 || Math.abs(inf.gy - cy) > Rf - 12){
+        fovA.textContent = "绿十字已偏出视场边缘：请调望远镜方位（αT）或微转载物台把它找回视场中央，也可点左侧向导中的辅助按钮。";
+      } else {
+        const hOff = (inf.gx - cx)/EYE_PX_PER_DEG;
+        const hTxt = Math.abs(hOff)*60 < 4 ? "左右方向基本居中" : `在中心${hOff > 0 ? "右" : "左"}侧 ${(Math.abs(hOff)*60).toFixed(0)}′`;
+        const vTxt = Math.abs(inf.e) <= 1.5 ? "高度已与上方调整叉丝重合" : `在调整叉丝${inf.e > 0 ? "下" : "上"}方 ${Math.abs(inf.e).toFixed(1)}′`;
+        const blurTxt = [inf.eyeB > 1.5 ? "分划黑叉丝模糊" : "", inf.scopeB > 1.5 ? "绿十字像模糊" : ""].filter(Boolean).join("，");
+        fovA.textContent = `绿十字${hTxt}；${vTxt}。${blurTxt ? "清晰度提示：" + blurTxt + "。" : "分划与反射像均清晰。"}`;
+      }
+    } else {
+      const sOffMin = (inf.lx - cx)/EYE_PX_PER_DEG*60;
+      const xTxt = Math.abs(sOffMin) < 4 ? "狭缝与竖直叉丝已重合" : `狭缝在竖直叉丝${sOffMin > 0 ? "右" : "左"}侧 ${Math.abs(sOffMin).toFixed(1)}′`;
+      fovA.textContent = `${xTxt}；狭缝与竖直方向夹角 ${Math.abs(inf.tilt).toFixed(1)}°（越接近 0° 越竖直）；像清晰度：${inf.colB > 1.5 ? "模糊（需调平行光管焦距）" : "清晰"}。`;
+    }
+    // pills
+    const names = ["第一步：粗调", "第二步：自准直调焦", "第三步：各半调节法", "第四步：平行光管调节"];
+    devPill.innerHTML = `仪器调节模式 · <strong>${names[state.align.step]}</strong>`;
+    msPill.innerHTML = am.c[state.align.step] ? "✔ 当前步骤已达标，可进入下一步" : "当前步骤尚未达标（按向导提示继续微调）";
+    msPill.className = am.c[state.align.step] ? "pill ok" : "pill warn";
+    state._linesOnScreen = [];
+    return;
+  }
+  ctx.strokeStyle = "rgba(150,225,255,0.85)"; ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy-Rf); ctx.lineTo(cx, cy+Rf);
+  ctx.moveTo(cx-Rf, cy); ctx.lineTo(cx+Rf, cy);
+  ctx.stroke();
+  // small crosshair ticks near center (split doublet-like reticle)
+  ctx.strokeStyle = "rgba(150,225,255,0.5)";
+  ctx.beginPath();
+  ctx.moveTo(cx-5, cy-42); ctx.lineTo(cx-5, cy+42);
+  ctx.stroke();
+  ctx.restore();
+
+  // FOV degree ticks at bottom arc
+  ctx.fillStyle = "#8ea6cc"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("目镜视场（视场半径约 ±4.1°，中央亮线为竖直分划叉丝）", cx, H - 10);
+
+  // Update info text and tasks
+  const fov = $("fovInfo");
+  if(state.mode === "mindev" && state.prismPresent && state.source === "white"){
+    fov.textContent = state._whiteVis
+      ? `视场内显示连续彩虹光谱（当前可见约 ${state._whiteVis[0]}–${state._whiteVis[1]} nm 波段）。紫端偏折角更大；定量测量请切换汞灯或单色光。`
+      : "连续光谱未进入当前视场：请转动望远镜寻找彩虹色带。";
+  } else if(linesOnScreen.length){
+    const best = linesOnScreen.reduce((a,b)=> Math.abs(b.lx-cx) < Math.abs(a.lx-cx) ? b : a);
+    const offPx = best.lx - cx;
+    const offMin = Math.abs(offPx)/EYE_PX_PER_DEG * 60;
+    if(offPx > 2.5){
+      fov.textContent = `视场内看到「${best.label}」，位于叉丝右侧约 ${offMin < 60 ? offMin.toFixed(1)+"′" : (offMin/60).toFixed(2)+"°"}。${offMin < 1 ? "已基本对准叉丝中心！" : ""}`;
+    } else if(offPx < -2.5){
+      fov.textContent = `视场内看到「${best.label}」，位于叉丝左侧约 ${offMin < 60 ? offMin.toFixed(1)+"′" : (offMin/60).toFixed(2)+"°"}。${offMin < 1 ? "已基本对准叉丝中心！" : ""}`;
+    } else {
+      fov.textContent = `✔ 叉丝已与「${best.label}」对准（中心偏差 < 0.1′）`;
+    }
+    if($("devAid").checked && best.wl){
+      const n = cauchyN(state.mat, best.wl);
+      const rr = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+      if(rr.ok){
+        const pm = numericPhiMin(state.apex, n, state.yIn);
+        const dErr = (rr.dev - pm.dev)*60; // arcmin above minimum
+        fov.textContent += ` ｜ 当前 δ=${rr.dev.toFixed(3)}°（高于最小值 ${Math.max(0,dErr).toFixed(1)}′）`;
+      }
+    }
+    if(state.prismPresent && state.mode === "mindev" && offMin < 12){
+      // visible and roughly aligned
+      markTask("t1");
+    }
+  } else {
+    fov.textContent = "视场内暂无亮线：请转动望远镜（方位角）或调整载物台寻找出射光束。可先用下方“对准所选谱线”辅助定位。";
+  }
+
+  // devPill & minDevStatus update
+  const devPill = $("devPill"), msPill = $("minDevStatus");
+  if(state.mode === "refl"){
+    devPill.innerHTML = "反射法模式：测量两束反射光夹角";
+    const tr = state.prismPresent ? traceReflection(state.apex, state.platPhi) : null;
+    if(tr && tr.beams.length === 2){
+      const sep = angleDiff(tr.beams[0].outAngle, tr.beams[1].outAngle);
+      msPill.innerHTML = `两反射光夹角 2A ≈ <strong>${sep.toFixed(3)}°</strong>`;
+      msPill.className = "pill ok";
+    } else {
+      msPill.innerHTML = "当前棱镜位置只照到一个面或未产生两路有效反射（请点“转到反射法方位”）";
+      msPill.className = "pill warn";
+    }
+  } else if(state.prismPresent){
+    const ls = activeLines();
+    const probeWl = ls.length ? (ls.find(l=>l.wl===546.1) ? 546.1 : ls[0].wl) : 546.1;
+    const n = cauchyN(state.mat, probeWl);
+    const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+    if(r.ok){
+      const pm = numericPhiMin(state.apex, n, state.yIn);
+      const dErrMin = Math.max(0, (r.dev - pm.dev)*60);
+      devPill.innerHTML = `${probeWl.toFixed(1)} nm 偏向角 δ = <strong>${r.dev.toFixed(3)}°</strong>（理论最小 ${pm.dev.toFixed(3)}°）`;
+      const isMin = dErrMin < 1.5;
+      msPill.innerHTML = isMin ? `✔ 处于最小偏向角位置附近（高出 ${dErrMin.toFixed(1)}′）` : `偏离最小偏向角 ${dErrMin.toFixed(0)}′（继续转动载物台寻找折返点）`;
+      msPill.className = isMin ? "pill ok" : "pill warn";
+      if(isMin && state.platLock) markTask("t2");
+    } else {
+      devPill.innerHTML = "当前棱镜位置无有效折射光出射";
+      msPill.innerHTML = r.reason; msPill.className = "pill warn";
+    }
+  } else {
+    devPill.innerHTML = "棱镜已移开：观察平行入射光";
+    msPill.innerHTML = "θ₀ 参考方向 β₀ = 0°"; msPill.className = "pill";
+  }
+  state._linesOnScreen = linesOnScreen;
+}
+
+function drawSlitLine(ctx, x, cy, color, w, Rf, slit){
+  ctx.save();
+  const yHalf = 106;
+  const grad = ctx.createLinearGradient(x-w, 0, x+w, 0);
+  grad.addColorStop(0, "rgba(0,0,0,0)");
+  grad.addColorStop(0.3, color);
+  grad.addColorStop(0.5, "#ffffff");
+  grad.addColorStop(0.7, color);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = grad;
+  ctx.shadowColor = color; ctx.shadowBlur = 12;
+  ctx.fillRect(x - w, cy - yHalf, w*2, yHalf*2);
+  ctx.restore();
+}
+
+// ---------------- Vernier rendering ----------------
+function drawVernier(){
+  const canvas = $("vernierCanvas");
+  const ctx = setupHiDPI(canvas);
+  const W = 580, H = 380;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#070d18"; ctx.fillRect(0,0,W,H);
+
+  const aid = $("readoutAid").checked;
+  const rowH = 178;
+  const labels = ["游标 I（刻度盘 0° 侧）", "游标 II（刻度盘 180° 侧）"];
+  for(let row=0; row<2; row++){
+    const yTop = 16 + row*rowH;
+    const R = row===0 ? state._R1 : state._R2;
+    const rd = row===0 ? state._r1 : state._r2;
+    ctx.fillStyle = "#cfe2ff"; ctx.font = "bold 12.5px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(labels[row], 12, yTop + 11);
+
+    const pxPerDeg = 27;
+    const xZero = 96;
+    const yBase = yTop + 88; // main baseline; vernier below baseline, main above
+    const degToX = angDiffFromR => xZero + angDiffFromR * pxPerDeg;
+
+    // backgrounds
+    ctx.fillStyle = "#132038"; ctx.fillRect(10, yBase-54, W-20, 54);
+    ctx.fillStyle = "#1b2b48"; ctx.fillRect(10, yBase+2, W-20, 52);
+    ctx.strokeStyle = "#314c7a"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(10, yBase); ctx.lineTo(W-10, yBase); ctx.stroke();
+
+    // main scale ticks from R-3.2 deg to R+16.2 deg snapped to 0.5
+    const startHalf = Math.floor((R - 3.5)*2);
+    const endHalf = Math.ceil((R + 16.5)*2);
+    for(let h = startHalf; h <= endHalf; h++){
+      const ang = h*0.5;
+      const x = degToX(ang - R);
+      if(x < 12 || x > W-12) continue;
+      const is5 = Math.abs((ang % 5)) < 1e-6 || Math.abs((ang % 5) - 5) < 1e-6;
+      const is1 = h % 2 === 0;
+      const len = is5 ? 30 : (is1 ? 23 : 15);
+      ctx.strokeStyle = is5 ? "#e3efff" : "#8fb0e0"; ctx.lineWidth = is5 ? 1.6 : 1;
+      ctx.beginPath(); ctx.moveTo(x, yBase); ctx.lineTo(x, yBase - len); ctx.stroke();
+      if(is5){
+        ctx.fillStyle = "#cfe2ff"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(String(Math.round(norm360(ang)) % 360), x, yBase - 35);
+      }
+    }
+
+    // vernier ticks: k = 0..30 at R + k*(29/60)
+    const vStep = 29/60;
+    for(let k=0; k<=30; k++){
+      const ang = R + k*vStep;
+      const x = degToX(ang - R);
+      if(x < 12 || x > W-12) continue;
+      const isTen = k % 10 === 0;
+      const isFive = k % 5 === 0;
+      const len = isTen ? 29 : (isFive ? 24 : 18);
+      let stroke = isTen ? "#ffffff" : "#b9cdec";
+      if(aid && k === rd.k){ stroke = "#5ef2b8"; ctx.lineWidth = 2.6; }
+      else ctx.lineWidth = isTen ? 1.8 : 1.1;
+      ctx.beginPath(); ctx.moveTo(x, yBase+2); ctx.lineTo(x, yBase + 2 + len); ctx.stroke();
+      if(isTen){
+        ctx.fillStyle = isTen && aid && k===rd.k ? "#5ef2b8" : "#cfe2ff";
+        ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(String(k), x, yBase + 45);
+      }
+    }
+
+    // vernier zero line emphasized
+    ctx.strokeStyle = "#ffc857"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(xZero, yBase-20); ctx.lineTo(xZero, yBase+34); ctx.stroke();
+    ctx.fillStyle = "#ffc857"; ctx.font = "bold 10.5px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("零线", xZero, yTop + 24);
+
+    // reading result or hint
+    ctx.textAlign = "left"; ctx.font = "12.5px sans-serif";
+    if(aid){
+      const mDeg = rd.m;
+      const dInt = Math.floor(mDeg), remHalf = Math.round((mDeg - dInt)*2) === 1;
+      const mainStr = remHalf ? `${dInt}°30′` : `${dInt}°00′`;
+      ctx.fillStyle = "#5ef2b8";
+      ctx.fillText(`读数 = 主尺 ${mainStr} + 第 ${rd.k} 格 × 1′ = ${fmtDM(rd.deg)}`, 14, yTop + 164);
+    } else {
+      ctx.fillStyle = "#9db1d4";
+      ctx.fillText("读数方法：零线左侧最近的主尺整刻线度数 + 与主尺对齐的游标格序数 × 1′", 14, yTop + 164);
+    }
+  }
+}
+
+// ---------------- Angle helpers ----------------
+function getCurrentTelReadings(){
+  const R1 = norm360(state.telAz + ECC1);
+  const R2 = norm360(state.telAz + 180 + ECC2);
+  const r1 = readVernierAt(R1), r2 = readVernierAt(R2);
+  return { R1, R2, r1, r2, posMean: posMeanDeg(r1.deg, r2.deg) };
+}
+
+// ---------------- Table & calculations ----------------
+function renderTable(){
+  const A = parseFloat($("apexInput").value);
+  const Aok = isFinite(A) && A > 20 && A < 85;
+  const body = $("measTableBody");
+  const showT = $("showTruth").checked;
+  $("trueTh").classList.toggle("hidden", !showT);
+  body.innerHTML = "";
+  if(!state.rows.length){
+    body.innerHTML = `<tr><td colspan="${showT?7:6}" style="color:#7f93b8">暂无记录（先记录 θ₀ 与至少一条谱线）</td></tr>`;
+  } else {
+    for(const row of state.rows){
+      const dminDeg = row.dmin;
+      let nMeas = null, errPct = null, nTrue = cauchyN(state.mat, row.wl);
+      if(Aok){
+        nMeas = Math.sin((A + dminDeg)/2*DEG) / Math.sin(A/2*DEG);
+        errPct = (nMeas - nTrue)/nTrue*100;
+      }
+      const tr = document.createElement("tr");
+      let html = `<td class="num">${row.wl.toFixed(1)}</td><td class="num">${row.theta0Str}</td><td class="num">${row.thetaStr}</td><td class="num">${dminDeg.toFixed(3)}°</td><td class="num" style="color:#5ef2b8;font-weight:600">${nMeas ? nMeas.toFixed(4) : "—"}</td>`;
+      if(showT){
+        html += `<td class="num">${nTrue.toFixed(4)}<br><span style="font-size:11px;color:${Math.abs(errPct||0)<0.5?'#5ef2b8':'#ffc857'}">${errPct!==null ? (errPct>=0?"+":"")+errPct.toFixed(3)+"%" : ""}</span></td>`;
+      }
+      html += `<td><button data-del="${row.wl}" style="background:none;border:none;color:#ff7b8a;cursor:pointer;font-size:14px">×</button></td>`;
+      tr.innerHTML = html;
+      body.appendChild(tr);
+    }
+    body.querySelectorAll("button[data-del]").forEach(btn => {
+      btn.addEventListener("click", ()=>{
+        const wl = parseFloat(btn.getAttribute("data-del"));
+        state.rows = state.rows.filter(r => r.wl !== wl);
+        state.fit = null;
+        renderTable(); drawFitPlot();
+      });
+    });
+  }
+  $("directInfo").innerHTML = state.direct
+    ? `已记录 θ₀：游标I = ${state.direct.s1}，游标II = ${state.direct.s2}，位置角均值 <strong style="color:#5ef2b8">${fmtDM(state.direct.posMean)}</strong>`
+    : "尚未记录 θ₀（移开棱镜，将望远镜对准平行光管直射光后记录）。";
+
+  // reflection info
+  const parts = [];
+  if(state.refl1) parts.push(`位置1：游标I=${state.refl1.s1}，游标II=${state.refl1.s2}（均值 ${fmtDM(state.refl1.posMean)}）`);
+  if(state.refl2) parts.push(`位置2：游标I=${state.refl2.s1}，游标II=${state.refl2.s2}（均值 ${fmtDM(state.refl2.posMean)}）`);
+  if(parts.length){
+    let txt = parts.join("<br>");
+    if(state.refl1 && state.refl2){
+      const twoA = intervalFromPair(state.refl1, state.refl2);
+      const am = twoA/2;
+      txt += `<br>两反射光夹角 2A = ${twoA.toFixed(3)}°，测得顶角 <strong style="color:#5ef2b8">A = ${am.toFixed(4)}°</strong>（${fmtDM(am)}） <button class="btn primary" id="useMeasABtn" style="margin-left:6px;padding:3px 9px">将测得的 A 代入</button>`;
+      txt += ` <span style="color:#7f93b8">（顶角真值 ${state.apex.toFixed(3)}°）</span>`;
+      $("reflInfo").innerHTML = txt;
+      $("useMeasABtn").addEventListener("click", ()=>{
+        $("apexInput").value = am.toFixed(4);
+        renderTable();
+        toast(`已将反射法测得的顶角 A = ${am.toFixed(4)}° 代入折射率公式。`);
+      });
+      return;
+    }
+    $("reflInfo").innerHTML = txt;
+  } else {
+    $("reflInfo").textContent = "未记录。让平行光斜射在顶角处，分别用望远镜接收两个折射面的反射光。";
+  }
+}
+
+function drawFitPlot(){
+  const canvas = $("fitPlotCanvas");
+  const ctx = setupHiDPI(canvas);
+  const W = 370, H = 220, ox = 44, oy = H-32, pw = W-60, ph = H-52;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#070d18"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = "#3c5885"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, 12); ctx.lineTo(ox, oy); ctx.lineTo(W-14, oy); ctx.stroke();
+  ctx.fillStyle = "#8ea6cc"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("波长 λ / nm", ox + pw/2, H-8);
+  ctx.save(); ctx.translate(12, oy-ph/2); ctx.rotate(-Math.PI/2); ctx.fillText("折射率 n", 0, 0); ctx.restore();
+
+  const lamMin = 380, lamMax = 710;
+  let nMin = 1.45, nMax = 1.75;
+  if(state.mat === "k9"){ nMin = 1.50; nMax = 1.54; }
+  if(state.mat === "zf2"){ nMin = 1.63; nMax = 1.72; }
+  const X = l => ox + (l - lamMin)/(lamMax - lamMin)*pw;
+  const Y = n => oy - (n - nMin)/(nMax - nMin)*ph;
+
+  // grid labels
+  ctx.textAlign = "center";
+  for(let l = 400; l <= 700; l += 100){
+    ctx.strokeStyle = "#1b2c47";
+    ctx.beginPath(); ctx.moveTo(X(l), 12); ctx.lineTo(X(l), oy); ctx.stroke();
+    ctx.fillStyle = "#8ea6cc"; ctx.fillText(String(l), X(l), oy+14);
+  }
+  for(let n = Math.ceil(nMin*100)/100; n <= nMax; n += 0.02){
+    ctx.fillStyle = "#8ea6cc"; ctx.textAlign = "right";
+    ctx.fillText(n.toFixed(2), ox-5, Y(n)+3);
+  }
+
+  if($("showTruth").checked){
+    ctx.strokeStyle = "rgba(150,180,230,0.6)"; ctx.lineWidth = 1.4; ctx.setLineDash([4,3]);
+    ctx.beginPath();
+    for(let l = lamMin; l <= lamMax; l += 3){
+      const n = cauchyN(state.mat, l);
+      const x = X(l), y = Y(n);
+      if(l === lamMin) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  if(state.fit){
+    ctx.strokeStyle = "#5ef2b8"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let l = lamMin; l <= lamMax; l += 2){
+      const n = state.fit.B + state.fit.C/(l*l);
+      const x = X(l), y = Y(n);
+      if(y < 10 || y > oy+5) continue;
+      if(l === lamMin) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+
+  const A = parseFloat($("apexInput").value);
+  for(const row of state.rows){
+    if(!isFinite(A) || A <= 0) continue;
+    const n = Math.sin((A + row.dmin)/2*DEG)/Math.sin(A/2*DEG);
+    const x = X(row.wl), y = Y(n);
+    if(y < 12 || y > oy) continue;
+    ctx.fillStyle = "#ffc857";
+    ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#0b1220"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  if(!state.rows.length && !state.fit){
+    ctx.fillStyle = "#5c729c"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("记录测量点后在此绘制 n–λ 曲线", W/2+10, H/2);
+  }
+}
+
+function markTask(key){
+  if(!state.tasks[key]){
+    state.tasks[key] = true;
+    updateTaskUI();
+  }
+}
+function updateTaskUI(){
+  document.querySelectorAll("#taskList li").forEach(li => {
+    const k = li.getAttribute("data-task");
+    const done = !!state.tasks[k];
+    li.classList.toggle("done", done);
+    li.querySelector(".box").textContent = done ? "✓" : "";
+  });
+}
+
+// ---------------- Master update ----------------
+function updateAll(){
+  const cr = getCurrentTelReadings();
+  state._R1 = cr.R1; state._R2 = cr.R2; state._r1 = cr.r1; state._r2 = cr.r2;
+  state.platPhi = normPhi(state.platPhi);
+  drawTopView();
+  drawEyepiece();
+  drawVernier();
+  renderTable();
+  drawFitPlot();
+  // sync labels and slider positions without fighting active input
+  if(document.activeElement !== $("telSlider")) $("telSlider").value = state.telAz;
+  $("telSliderLabel").textContent = state.telAz.toFixed(3) + "°";
+  $("telAzPill").textContent = state.telAz.toFixed(2) + "°";
+  if(document.activeElement !== $("platSlider")) syncPlatSlider();
+  $("platDegText").textContent = state.platPhi.toFixed(3) + "°";
+  $("platAzPill").textContent = state.platPhi.toFixed(2) + "°";
+  $("platLock").checked = state.platLock;
+  $("quickPlatLabel").textContent = state.mode === "align" ? "载物台微调（转平面镜）：" : "载物台微调（找谱线折返点）：";
+  $("quickAimLineBtn").classList.toggle("hidden", state.mode === "align");
+  if(state.mode === "align") updateAlignWizard();
+  const qLock = $("quickPlatLockBtn");
+  if(qLock){
+    qLock.textContent = state.platLock ? "已锁紧（点击解锁）" : "锁紧载物台";
+    qLock.className = state.platLock ? "btn good" : "btn";
+  }
+}
+function normPhi(phi){
+  // keep phi near sensible display range [-180, 180] for text display, slider uses own range
+  let p = ((phi + 180) % 360 + 360) % 360 - 180;
+  return p;
+}
+function syncPlatSlider(){
+  const s = $("platSlider");
+  if(state.mode === "align"){
+    s.min = -180; s.max = 180;
+  } else {
+    const center = state.mode === "mindev" ? 25 : -90;
+    s.min = center - 50; s.max = center + 50;
+  }
+  s.value = state.platPhi;
+}
+
+// ---------------- Controls wiring ----------------
+function alignMetrics(){
+  const a = state.align;
+  const eyeSharp = Math.abs(a.eyeFocus - a.eyeBest) <= 5;
+  const scopeSharp = Math.abs(a.scopeFocus - a.scopeBest) <= 5;
+  const colSharp = Math.abs(a.colFocus - a.colBest) <= 5;
+  const e1 = a.a + a.b, e2 = a.a - a.b;
+  const inf = state._alignInfo || {};
+  const inFov = a.mirrorOn && inf.gx !== undefined && Math.abs(inf.gx - 210) < 95 && Math.abs(inf.gy - 184) < 120;
+  const c = [
+    !!inFov,
+    !!(a.mirrorOn && eyeSharp && scopeSharp),
+    !!(a.mirrorOn && Math.abs(e1) <= 2 && Math.abs(e2) <= 2),
+    !a.mirrorOn && colSharp && Math.abs(a.slitAngle) <= 1.5 && angleDiff(state.telAz, 0) <= 0.12 && state.slit >= 0.6 && state.slit <= 2.0
+  ];
+  return { eyeSharp, scopeSharp, colSharp, e1, e2, inFov, c };
+}
+
+function setAlignStep(s){
+  s = Math.max(0, Math.min(3, Math.round(s)));
+  state.align.step = s;
+  state.platLock = false;
+  state.align.mirrorOn = (s !== 3);
+  if(s === 2){
+    state.platPhi = state.platPhi >= 0 ? 90 : -90;
+    if(angleDiff(state.telAz, 0) > 3.5) state.telAz = 0.4;
+  }
+  if(s === 3 && angleDiff(state.telAz, 0) > 40) state.telAz = 2.2;
+  updateAll();
+}
+
+function updateAlignWizard(){
+  const a = state.align, m = alignMetrics();
+  $("alignStepBadge").textContent = `第 ${a.step + 1} / 4 步` + (m.c[a.step] ? "（已达标 ✓）" : "");
+  document.querySelectorAll(".align-step-tab").forEach(btn => {
+    const s = Number(btn.dataset.step);
+    btn.className = "btn align-step-tab" + (s === a.step ? " primary" : (m.c[s] ? " good" : ""));
+  });
+  for(let s=0; s<4; s++) $("as"+s).classList.toggle("hidden", a.step !== s);
+
+  if(document.activeElement !== $("eyeFocusSlider")) $("eyeFocusSlider").value = a.eyeFocus;
+  if(document.activeElement !== $("scopeFocusSlider")) $("scopeFocusSlider").value = a.scopeFocus;
+  if(document.activeElement !== $("colFocusSlider")) $("colFocusSlider").value = a.colFocus;
+  if(document.activeElement !== $("slitAngleSlider")) $("slitAngleSlider").value = a.slitAngle;
+  if(document.activeElement !== $("alignSlitSlider")) $("alignSlitSlider").value = state.slit;
+  if(document.activeElement !== $("manualASlider")) $("manualASlider").value = Math.max(-45, Math.min(45, a.a));
+  if(document.activeElement !== $("manualBSlider")) $("manualBSlider").value = Math.max(-45, Math.min(45, a.b));
+
+  const blurWord = (f, best) => Math.abs(f - best) <= 5 ? "清晰" : (Math.abs(f - best) < 15 ? "略模糊" : "很模糊");
+  $("eyeFocusVal").textContent = blurWord(a.eyeFocus, a.eyeBest);
+  $("scopeFocusVal").textContent = blurWord(a.scopeFocus, a.scopeBest);
+  $("colFocusVal").textContent = blurWord(a.colFocus, a.colBest);
+  $("slitAngleVal").textContent = a.slitAngle.toFixed(1) + "°";
+  $("alignSlitVal").textContent = state.slit.toFixed(1) + " mm";
+  $("halfAVal").textContent = a.a.toFixed(1) + "′";
+  $("halfBVal").textContent = a.b.toFixed(1) + "′";
+
+  $("as0Status").innerHTML = m.c[0]
+    ? '<span style="color:#5ef2b8">✔ 粗调达标：绿十字已进入目镜视场中央区域，可点击“下一步”。</span>'
+    : '目标：把绿十字调入视场中央附近（左右偏差 < 2.4°）。可转动望远镜方位按钮寻找，或点上方辅助按钮。';
+
+  $("as1Status").innerHTML = `分划叉丝：${m.eyeSharp ? '<span style="color:#5ef2b8">清晰</span>' : '<span style="color:#ffc857">模糊</span>'}；绿十字反射像：${m.scopeSharp ? '<span style="color:#5ef2b8">清晰</span>' : '<span style="color:#ffc857">模糊</span>'}` +
+    (m.c[1] ? '<br><span style="color:#5ef2b8">✔ 两者清晰无视差，望远镜已调焦于无穷远！</span>' : '<br>提示：先调“目镜调焦”使黑叉丝最清晰，再调“物镜调焦”使绿十字最清晰。');
+
+  $("halfCurFace").textContent = `光学面 ${alignFace()}`;
+  $("halfCurPhi").textContent = state.platPhi.toFixed(1);
+  $("halfE1Text").textContent = (m.e1 >= 0 ? "+" : "") + m.e1.toFixed(1) + "′";
+  $("halfE2Text").textContent = (m.e2 >= 0 ? "+" : "") + m.e2.toFixed(1) + "′";
+  $("halfE1Text").style.color = Math.abs(m.e1) <= 2 ? "#5ef2b8" : "#ffc857";
+  $("halfE2Text").style.color = Math.abs(m.e2) <= 2 ? "#5ef2b8" : "#ffc857";
+  $("as2Status").innerHTML = m.c[2]
+    ? '<span style="color:#5ef2b8">✔ 各半调节成功！两个光学面反射的绿十字都与上方调整叉丝重合，望远镜光轴已垂直于仪器主轴、载物台已调平。可进入下一步调平行光管。</span>'
+    : `目标：两面偏差绝对值都 ≤ 2′（当前分别为 ${Math.abs(m.e1).toFixed(1)}′ 和 ${Math.abs(m.e2).toFixed(1)}′）。口诀：每换一面检查前先看目镜，把当前偏差各消一半，再转 180°。`;
+
+  const tiltOk = Math.abs(a.slitAngle) <= 1.5;
+  const alignOk = angleDiff(state.telAz, 0) <= 0.12;
+  const widthOk = state.slit >= 0.6 && state.slit <= 2.0;
+  const item = (ok, label) => `<span style="color:${ok ? '#5ef2b8' : '#ffc857'}">${ok ? '✓' : '○'} ${label}</span>`;
+  $("as3Status").innerHTML = [
+    item(m.colSharp, "狭缝像清晰（出射平行光）"),
+    item(tiltOk, `狭缝竖直（当前偏 ${a.slitAngle.toFixed(1)}°，需 ≤1.5°）`),
+    item(alignOk, `狭缝与竖直叉丝重合（当前偏 ${(angleDiff(state.telAz,0)*60).toFixed(0)}′，用 −1′/+1′ 微调）`),
+    item(widthOk, `狭缝宽度适中 0.6～2.0 mm（当前 ${state.slit.toFixed(1)} mm）`)
+  ].join("<br>") + (m.c[3] ? '<br><span style="color:#5ef2b8;font-weight:700">✔ 平行光管调节完成！仪器已可用于折射率测量。</span>' : '');
+  $("alignPrevBtn").disabled = a.step === 0;
+  $("alignNextBtn").textContent = a.step === 3 ? "进入最小偏向角测量 →" : "下一步 →";
+}
+
+function setupAlignControls(){
+  const A = () => state.align;
+  document.querySelectorAll(".align-step-tab").forEach(btn => {
+    btn.addEventListener("click", () => setAlignStep(Number(btn.dataset.step)));
+  });
+  $("startAlignBtn").addEventListener("click", () => switchMode("align"));
+  $("gotoAlignFromTut").addEventListener("click", () => {
+    $("tabBtnSim").click();
+    switchMode("align");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("coarseAssistBtn").addEventListener("click", () => {
+    state.platLock = false;
+    state.platPhi = -90;
+    state.telAz = 0.6;
+    state.align.mirrorOn = true;
+    updateAll();
+    toast("已粗调到正反射附近。观察绿十字进入视场中央，同时注意它与上方调整叉丝的高度偏差留给下一步处理。");
+  });
+  $("eyeFocusSlider").addEventListener("input", e => { A().eyeFocus = parseFloat(e.target.value); updateAll(); });
+  $("scopeFocusSlider").addEventListener("input", e => { A().scopeFocus = parseFloat(e.target.value); updateAll(); });
+  $("focusAssistBtn").addEventListener("click", () => {
+    A().eyeFocus = A().eyeBest; A().scopeFocus = A().scopeBest;
+    updateAll();
+    toast("已辅助调到最佳焦距位置：分划叉丝与绿十字均清晰、无视差。");
+  });
+  $("halfScopeBtn").addEventListener("click", () => {
+    const a = A();
+    const e = alignFace() === 1 ? (a.a + a.b) : (a.a - a.b);
+    a.a -= e/2;
+    updateAll();
+  });
+  $("halfStageBtn").addEventListener("click", () => {
+    const a = A();
+    if(alignFace() === 1){
+      const e = a.a + a.b; a.b -= e/2;
+    } else {
+      const e = a.a - a.b; a.b += e/2;
+    }
+    updateAll();
+  });
+  $("halfFlipBtn").addEventListener("click", () => {
+    state.platLock = false;
+    state.platPhi = normPhi(state.platPhi + 180);
+    updateAll();
+  });
+  $("manualASlider").addEventListener("input", e => { A().a = parseFloat(e.target.value); updateAll(); });
+  $("manualBSlider").addEventListener("input", e => { A().b = parseFloat(e.target.value); updateAll(); });
+  $("halfResetAlignBtn").addEventListener("click", () => {
+    const a = A();
+    a.a = (Math.random() < 0.5 ? -1 : 1) * (16 + Math.random()*16);
+    a.b = (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random()*16);
+    state.platPhi = -90; state.telAz = 0.6; state.platLock = false;
+    updateAll();
+    toast("已随机生成新的俯仰误差 a 和载物台倾斜误差 b，请重新练习各半调节法。");
+  });
+  $("colFocusSlider").addEventListener("input", e => { A().colFocus = parseFloat(e.target.value); updateAll(); });
+  $("slitAngleSlider").addEventListener("input", e => { A().slitAngle = parseFloat(e.target.value); updateAll(); });
+  $("alignSlitSlider").addEventListener("input", e => {
+    state.slit = parseFloat(e.target.value);
+    $("slitSlider").value = state.slit;
+    $("slitVal").textContent = state.slit.toFixed(1) + " mm";
+    updateAll();
+  });
+  $("aimCollBtn").addEventListener("click", () => {
+    state.telAz = 0.28;
+    updateAll();
+    toast("望远镜已粗对平行光管方向（偏 0.28° ≈ 17′）。请用 −1′/+1′ 微调按钮让狭缝精确落在竖直叉丝上。");
+  });
+  $("alignCollFocusBtn").addEventListener("click", () => {
+    A().colFocus = A().colBest;
+    updateAll();
+    toast("狭缝位置已调至焦平面：狭缝像变清晰，出射光为平行光。");
+  });
+  $("alignPrevBtn").addEventListener("click", () => setAlignStep(A().step - 1));
+  $("alignNextBtn").addEventListener("click", () => {
+    if(A().step === 3){ switchMode("mindev"); toast("仪器调节完成！已切换到最小偏向角法测折射率，请按右侧任务清单开始测量。", 4800); }
+    else setAlignStep(A().step + 1);
+  });
+  $("resetAlignBtn").addEventListener("click", () => {
+    resetAlignParams();
+    state.align.step = 0; state.align.mirrorOn = true;
+    state.platPhi = -90; state.telAz = 1.5; state.platLock = false;
+    updateAll();
+    toast("调节练习已重置为未调节的初始误差状态。");
+  });
+  $("finishAlignBtn").addEventListener("click", () => {
+    switchMode("mindev");
+    toast("仪器调节完成！已切换到最小偏向角法测折射率。", 4200);
+  });
+}
+
+function switchMode(mode){
+  state.mode = mode;
+  $("modeSelect").value = mode;
+  const isAlign = mode === "align";
+  $("alignPanel").classList.toggle("hidden", !isAlign);
+  for(const id of ["condCard", "dataCard", "taskCard"]) $(id).classList.toggle("hidden", isAlign);
+  $("platPresetBtns").classList.toggle("hidden", isAlign);
+  $("aimLineSelect").classList.toggle("hidden", isAlign);
+  $("aimLineBtn").classList.toggle("hidden", isAlign);
+  $("platCard").querySelector("h2").textContent = isAlign ? "载物台调节（转平面镜）" : "载物台调节（转棱镜）";
+  $("aimDirectBtn").textContent = isAlign ? "望远镜转到 0° 方向" : "转向直射光方向";
+  $("mindevControls").classList.toggle("hidden", mode !== "mindev");
+  $("reflControls").classList.toggle("hidden", mode !== "refl");
+  if(isAlign){
+    state.prismPresent = false;
+    state.platLock = false;
+    resetAlignParams();
+    state.align.step = 0;
+    state.align.mirrorOn = true;
+    state.platPhi = -90;
+    state.telAz = 1.5;
+    toast("已进入分光计调节练习：按右侧向导依次完成 粗调 → 自准直调焦 → 各半调节法 → 平行光管调节。", 4800);
+  } else if(mode === "refl"){
+    state.platPhi = -90;
+    state.prismPresent = true;
+    $("prismToggle").checked = true;
+    state.telAz = 60;
+    toast("已切换到反射法测顶角：载物台已转至顶角朝向平行光管的方位，望远镜对准上方反射光。请分别记录两束反射光的位置。", 4600);
+  } else {
+    state.prismPresent = true;
+    $("prismToggle").checked = true;
+    const pm = numericPhiMin(state.apex, cauchyN(state.mat, 546.1), currentYIn());
+    state.yIn = currentYIn();
+    state.platPhi = pm.phi + 4;
+    state.telAz = 50;
+  }
+  syncPlatSlider();
+  updateAll();
+}
+
+function setupControls(){
+  // tabs
+  const showTab = t => {
+    $("tab-sim").classList.toggle("hidden", t !== "sim");
+    $("tab-tut").classList.toggle("hidden", t !== "tut");
+    $("tabBtnSim").classList.toggle("active", t === "sim");
+    $("tabBtnTut").classList.toggle("active", t === "tut");
+    if(t === "sim") updateAll();
+  };
+  $("tabBtnSim").addEventListener("click", ()=>showTab("sim"));
+  $("tabBtnTut").addEventListener("click", ()=>showTab("tut"));
+  $("goSimBtn").addEventListener("click", ()=>showTab("sim"));
+
+  $("modeSelect").addEventListener("change", e => switchMode(e.target.value));
+
+  $("sourceSelect").addEventListener("change", e => {
+    state.source = e.target.value;
+    if(SOURCES[state.source]) state.checkedWl = new Set(SOURCES[state.source].defaultChecked);
+    $("customWlRow").classList.toggle("hidden", state.source !== "custom");
+    state.fit = null;
+    renderWlList(); renderWlSelects();
+    if(state.source === "white") toast("白光连续光谱：在最小偏向角附近能看到一条彩虹色带；做定量测量请切回汞灯或单色光。", 4200);
+    updateAll();
+  });
+
+  $("materialSelect").addEventListener("change", e => {
+    state.mat = e.target.value;
+    state.yIn = currentYIn();
+    const pm = numericPhiMin(state.apex, cauchyN(state.mat, 546.1), state.yIn);
+    state.platPhi = state.mode === "mindev" ? pm.phi + 4 : state.platPhi;
+    state.fit = null;
+    syncPlatSlider();
+    updateAll();
+    toast(`已更换为 ${MATERIALS[state.mat].name}，载物台已摆到绿色谱线最小偏向角附近。`);
+  });
+
+  $("apexSlider").addEventListener("input", e => {
+    state.apex = parseFloat(e.target.value);
+    $("apexVal").textContent = state.apex + "°";
+    state.yIn = currentYIn();
+    if(state.mode === "mindev"){
+      const pm = numericPhiMin(state.apex, cauchyN(state.mat, 546.1), state.yIn);
+      state.platPhi = pm.phi + 4;
+    }
+    $("apexInput").value = state.apex.toFixed(3);
+    syncPlatSlider();
+    updateAll();
+  });
+
+  $("prismToggle").addEventListener("change", e => { state.prismPresent = e.target.checked; updateAll(); });
+  $("showArcs").addEventListener("change", e => { state.showArcs = e.target.checked; updateAll(); });
+  $("devAid").addEventListener("change", updateAll);
+  $("readoutAid").addEventListener("change", updateAll);
+  $("slitSlider").addEventListener("input", e => { state.slit = parseFloat(e.target.value); $("slitVal").textContent = state.slit.toFixed(1)+" mm"; updateAll(); });
+  $("customWl").addEventListener("input", e => {
+    state.customWl = parseFloat(e.target.value);
+    $("customWlVal").textContent = state.customWl.toFixed(1);
+    renderWlList(); renderWlSelects(); updateAll();
+  });
+
+  // platform lock and adjustments
+  $("quickPlatLockBtn").addEventListener("click", ()=>{
+    state.platLock = !state.platLock;
+    updateAll();
+    toast(state.platLock ? "载物台已锁紧。现在只转动望远镜对准谱线。" : "载物台已解锁，可继续转动棱镜寻找折返点。");
+  });
+  $("quickAimLineBtn").addEventListener("click", ()=> $("aimLineBtn").click());
+
+  $("platLock").addEventListener("change", e => {
+    state.platLock = e.target.checked;
+    updateAll();
+    if(state.platLock) toast("载物台已锁紧。现在只应转动望远镜来对准谱线，不要再去搬动棱镜。");
+  });
+
+  function adjustPlat(d){
+    if(state.platLock){ toast("载物台已锁紧！若需重新寻找折返点，请先取消勾选“锁紧载物台”。"); return; }
+    state.platPhi = normPhi(state.platPhi + d);
+    updateAll();
+  }
+  $("platSlider").addEventListener("input", e => {
+    if(state.platLock){ syncPlatSlider(); toast("载物台已锁紧，请先解锁再转动。"); return; }
+    state.platPhi = normPhi(parseFloat(e.target.value));
+    updateAll();
+  });
+  document.querySelectorAll(".plat-btn").forEach(b => {
+    bindHold(b, () => adjustPlat(parseFloat(b.dataset.d)));
+  });
+
+  $("platNearMinBtn").addEventListener("click", ()=>{
+    state.platLock = false;
+    if(state.mode !== "mindev") switchMode("mindev");
+    state.prismPresent = true; $("prismToggle").checked = true;
+    state.yIn = currentYIn();
+    const targetWl = parseFloat($("recLineSelect").value) || 546.1;
+    const n = cauchyN(state.mat, targetWl);
+    const pm = numericPhiMin(state.apex, n, state.yIn);
+    state.platPhi = normPhi(pm.phi + 0.5);
+    syncPlatSlider();
+    updateAll();
+    toast(`载物台已转到 ${targetWl.toFixed(1)} nm 谱线最小偏向角约 +0.5° 处。可观察谱线并继续用载物台微调按钮逼近折返点。`, 4200);
+  });
+  $("platReflPosBtn").addEventListener("click", ()=>{
+    if(state.mode !== "refl") switchMode("refl");
+    state.platLock = false;
+    state.platPhi = -90;
+    state.telAz = state.apex;
+    syncPlatSlider();
+    updateAll();
+    toast("已转到反射法对称方位：平行光正射顶角两侧光学面，望远镜方位已对准上方反射光（αT ≈ A）。");
+  });
+
+  function adjustTel(d){
+    state.telAz = norm360(state.telAz + d);
+    updateAll();
+  }
+  $("telSlider").addEventListener("input", e => { state.telAz = norm360(parseFloat(e.target.value)); updateAll(); });
+  document.querySelectorAll(".tel-btn").forEach(b => {
+    bindHold(b, () => adjustTel(parseFloat(b.dataset.d)));
+  });
+
+  $("aimDirectBtn").addEventListener("click", ()=>{
+    state.telAz = 0;
+    updateAll();
+    toast(state.mode === "align" ? "望远镜已转到 0° 方位（正对平行光管 / 正反射方向）。" : "望远镜已粗转到直射光方位 0° 附近，请用微调使狭缝像与竖直叉丝完全重合。");
+  });
+  $("aimLineBtn").addEventListener("click", ()=>{
+    if(state.mode === "mindev"){
+      if(!state.prismPresent){ toast("当前未放置三棱镜，只有直射光。请勾选“放置三棱镜”。"); return; }
+      const item = activeSingleLineForAim();
+      if(!item) return;
+      const n = cauchyN(state.mat, item.wl);
+      const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+      if(!r.ok){ toast("该谱线当前未从右光学面射出：" + r.reason + "。请用载物台微调改变棱镜位置。"); return; }
+      state.telAz = norm360(r.outAngle);
+      updateAll();
+      toast(`望远镜已辅助对准 ${item.wl.toFixed(1)} nm 谱线方向（出射角 ${r.outAngle.toFixed(3)}°）。若偏离折返点，请转载物台寻找最小偏向角。`, 4200);
+    } else {
+      const tr = traceReflection(state.apex, state.platPhi);
+      if(!tr.beams.length){ toast("当前没有有效反射光束，请点“转到反射法方位”。"); return; }
+      // choose nearest beam to current telAz
+      const b = tr.beams.reduce((a,c)=> angleDiff(a.outAngle, state.telAz) < angleDiff(c.outAngle, state.telAz) ? a : c);
+      state.telAz = norm360(b.outAngle);
+      updateAll();
+      toast("望远镜已对准一条反射光束，请记录位置后再切换记录另一束。");
+    }
+  });
+
+  // Recording
+  $("recDirectBtn").addEventListener("click", ()=>{
+    const cr = getCurrentTelReadings();
+    const alignErrArcmin = Math.abs(wrap180(state.telAz - 0))*60;
+    state.direct = { a: cr.r1.deg, b: cr.r2.deg, s1: fmtDM(cr.r1.deg), s2: fmtDM(cr.r2.deg), posMean: cr.posMean };
+    // also update existing rows theta0 and delta_min
+    refreshAllRowsDirect();
+    drawFitPlot();
+    if(!state.prismPresent) markTask("t0");
+    renderTable();
+    if(state.prismPresent) toast("已记录当前望远镜位置作为 θ₀。注意：你当前仍放置着三棱镜，θ₀ 应是不经棱镜偏折的平行入射光方向（建议移开棱镜重测）！", 4600);
+    else if(alignErrArcmin > 8) toast(`已记录 θ₀（游标I=${fmtDM(cr.r1.deg)}），但叉丝偏离狭缝中心约 ${alignErrArcmin.toFixed(1)}′，建议精调对准后重新记录！`, 4200);
+    else toast(`已记录入射光方位（游标I=${fmtDM(cr.r1.deg)}，游标II=${fmtDM(cr.r2.deg)}）。接下来放回三棱镜测最小偏向角。`, 4200);
+    updateAll();
+  });
+
+  // helper for row delta recompute: store numeric avg of theta and theta0
+  $("recMinBtn").addEventListener("click", ()=>{
+    if(!state.prismPresent){ toast("请先勾选“放置三棱镜”并找到折射谱线。"); return; }
+    const wl = parseFloat($("recLineSelect").value);
+    if(!isFinite(wl)) return;
+    const n = cauchyN(state.mat, wl);
+    const r = traceMinDev(state.apex, n, state.platPhi, state.yIn);
+    if(!r.ok){ toast("望远镜方向上该谱线未有效出射：" + r.reason); return; }
+    const alignErrArcmin = angleDiff(state.telAz, r.outAngle)*60;
+    if(!state.direct){
+      toast("请先移去三棱镜测量并记录入射光方位 θ₀，否则无法计算偏向角 δmin。", 4200);
+      return;
+    }
+    const cr = getCurrentTelReadings();
+    const dmin = intervalFromPair(state.direct, { a: cr.r1.deg, b: cr.r2.deg });
+    const pm = numericPhiMin(state.apex, n, state.yIn);
+    const dAboveMinMin = Math.max(0, (r.dev - pm.dev)*60);
+    const newRow = { wl, a: cr.r1.deg, b: cr.r2.deg, theta0Str: fmtDM(state.direct.posMean), thetaStr: fmtDM(cr.posMean), dmin };
+    const idx = state.rows.findIndex(x => x.wl === wl);
+    if(idx >= 0) state.rows[idx] = newRow; else state.rows.push(newRow);
+    state.rows.sort((a,b)=>a.wl-b.wl);
+    state.fit = null;
+    markTask("t3");
+    if(state.rows.length >= 3) markTask("t4");
+    renderTable(); drawFitPlot();
+
+    let msg = `已记录 λ=${wl.toFixed(1)} nm：δmin = ${dmin.toFixed(3)}°（${fmtDM(dmin)}）。`;
+    const issues = [];
+    if(dAboveMinMin > 2) issues.push(`当前位置高于该谱线理论最小偏向角约 ${dAboveMinMin.toFixed(0)}′，未严格处于折返点`);
+    if(alignErrArcmin > 3) issues.push(`叉丝偏离该谱线中心约 ${alignErrArcmin.toFixed(1)}′`);
+    if(!state.platLock) issues.push("载物台尚未锁紧（读数时棱镜易被带动）");
+    if(issues.length) msg += "\n注意：" + issues.join("；") + "。";
+    toast(msg, 5600);
+  });
+
+  // reflection recording
+  function recordRefl(which){
+    if(!state.prismPresent){ toast("请先放置三棱镜。"); return; }
+    const cr = getCurrentTelReadings();
+    const rec = { a: cr.r1.deg, b: cr.r2.deg, s1: fmtDM(cr.r1.deg), s2: fmtDM(cr.r2.deg), posMean: cr.posMean };
+    if(which === 1) state.refl1 = rec; else state.refl2 = rec;
+    renderTable();
+    const lbl = which === 1 ? "位置 1 (θ₁)" : "位置 2 (θ₂)";
+    toast(`已记录 ${lbl}：游标I=${rec.s1}，游标II=${rec.s2}。`);
+    if(state.refl1 && state.refl2) $("apexInput").value = (intervalFromPair(state.refl1, state.refl2)/2).toFixed(4);
+  }
+  $("recRefl1Btn").addEventListener("click", ()=>recordRefl(1));
+  $("recRefl2Btn").addEventListener("click", ()=>recordRefl(2));
+
+  $("apexInput").addEventListener("input", ()=>{ renderTable(); drawFitPlot(); });
+  $("useExactABtn").addEventListener("click", ()=>{ $("apexInput").value = state.apex.toFixed(4); renderTable(); drawFitPlot(); toast("已填入棱镜顶角设定真值（仅供对照检验，正式报告中应使用你反射法测得的 A）。"); });
+  $("showTruth").addEventListener("change", ()=>{ renderTable(); drawFitPlot(); });
+
+  $("fitBtn").addEventListener("click", ()=>{
+    if(state.rows.length < 2){ toast("至少需要 2 条不同波长的测量数据才能拟合柯西公式（建议 3～5 条）。"); return; }
+    const A = parseFloat($("apexInput").value);
+    if(!isFinite(A) || A <= 0 || A >= 85){ toast("请先填入合理的顶角 A。"); return; }
+    // linear least squares on x = 1e6 / lambda^2 so C' = C*1e-6 scale readable
+    const pts = state.rows.map(r => {
+      const n = Math.sin((A + r.dmin)/2*DEG)/Math.sin(A/2*DEG);
+      const x = 1e6/(r.wl*r.wl);
+      return { x, n };
+    });
+    const N = pts.length;
+    const sx = pts.reduce((s,p)=>s+p.x,0), sn = pts.reduce((s,p)=>s+p.n,0);
+    const sxx = pts.reduce((s,p)=>s+p.x*p.x,0), sxn = pts.reduce((s,p)=>s+p.x*p.n,0);
+    const slope = (N*sxn - sx*sn)/(N*sxx - sx*sx);
+    const B = (sn - slope*sx)/N;
+    const Cprime = slope; // n = B + Cprime * (1e6/lambda^2)
+    state.fit = { B, C: Cprime*1e6 };
+    drawFitPlot();
+    $("fitInfo").innerHTML = `柯西拟合结果：n(λ) = <strong>${B.toFixed(4)}</strong> + <strong>${(Cprime*1000).toFixed(3)}</strong>×10⁶ / λ²（λ 以 nm 计），即 C ≈ ${(state.fit.C/1000).toFixed(2)}×10³ nm²。`;
+    markTask("t5");
+  });
+
+  $("exportCsvBtn").addEventListener("click", ()=>{
+    const A = parseFloat($("apexInput").value);
+    let csv = "lambda_nm,theta0,theta_min_dev,delta_min_deg,n_meas,A_deg\n";
+    for(const r of state.rows){
+      const n = Math.sin((A + r.dmin)/2*DEG)/Math.sin(A/2*DEG);
+      csv += `${r.wl.toFixed(1)},${r.theta0Str},${r.thetaStr},${r.dmin.toFixed(4)},${isFinite(n)?n.toFixed(5):""},${A}\n`;
+    }
+    const blob = new Blob(["\uFEFF"+csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "spectrometer_prism_index.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    toast("已导出测量数据 CSV 文件。");
+  });
+
+  $("clearMeasBtn").addEventListener("click", ()=>{
+    state.rows = []; state.fit = null; state.refl1 = null; state.refl2 = null;
+    $("fitInfo").textContent = "";
+    renderTable(); drawFitPlot();
+  });
+
+  $("resetTaskBtn").addEventListener("click", ()=>{
+    state.tasks = { t0:false, t1:false, t2:false, t3:false, t4:false, t5:false };
+    updateTaskUI();
+  });
+
+  // keyboard shortcuts
+  window.addEventListener("keydown", e => {
+    if($("tab-sim").classList.contains("hidden")) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    if(e.key === "ArrowLeft"){ adjustTel(-1/60); e.preventDefault(); }
+    else if(e.key === "ArrowRight"){ adjustTel(1/60); e.preventDefault(); }
+    else if(e.key === "ArrowUp" || e.key === "d" || e.key === "D"){ adjustPlat(2/60); e.preventDefault(); }
+    else if(e.key === "ArrowDown" || e.key === "a" || e.key === "A"){ adjustPlat(-2/60); e.preventDefault(); }
+  });
+
+  // top canvas dragging
+  setupTopCanvasDrag();
+}
+
+// ---------------- Helpers for controls & canvas drag ----------------
+function bindHold(el, fn){
+  let timer = null, repeater = null;
+  const stop = () => {
+    clearTimeout(timer); clearInterval(repeater);
+    timer = null; repeater = null;
+  };
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    fn();
+    timer = setTimeout(()=>{
+      repeater = setInterval(fn, 55);
+    }, 320);
+  });
+  el.addEventListener("pointerup", stop);
+  el.addEventListener("pointerleave", stop);
+  el.addEventListener("pointercancel", stop);
+}
+
+function setupTopCanvasDrag(){
+  const canvas = $("topCanvas");
+  function pointerPos(e){
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (900 / rect.width),
+      y: (e.clientY - rect.top) * (640 / rect.height)
+    };
+  }
+  canvas.style.touchAction = "none";
+  canvas.addEventListener("pointerdown", e => {
+    const p = pointerPos(e);
+    const cx = 440, cy = 326;
+    const dx = p.x - cx, dy = p.y - cy;
+    const r = Math.hypot(dx, dy);
+    let mode = null;
+    if(r > 205) mode = "tel";
+    else if(r < 115) mode = "plat";
+    if(!mode) return;
+    if(mode === "plat" && state.platLock){
+      toast("载物台已锁紧！如需转动棱镜，请先取消勾选“锁紧载物台”。");
+      return;
+    }
+    const startAng = Math.atan2(-dy, dx)/DEG;
+    state.drag = { mode, startAng, startTel: state.telAz, startPlat: state.platPhi };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if(!state.drag) return;
+    const p = pointerPos(e);
+    const cx = 440, cy = 326;
+    const dx = p.x - cx, dy = p.y - cy;
+    const curAng = Math.atan2(-dy, dx)/DEG;
+    const dAng = wrap180(curAng - state.drag.startAng);
+    if(state.drag.mode === "tel"){
+      state.telAz = norm360(state.drag.startTel + dAng);
+    } else {
+      state.platPhi = normPhi(state.drag.startPlat + dAng);
+    }
+    updateAll();
+  });
+  const end = () => { state.drag = null; };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+}
+
+// ---------------- Half-adjustment interactive demo (tutorial) ----------------
+const halfAdj = { a: 20, b: -12, face: 1 };
+function drawHalfFace(svgId, offsetPx, label, isCurrent){
+  const svg = $(svgId);
+  const cx = 120, cy = 88;
+  const targetY = 46; // adjustment cross horizontal line y
+  const gy = targetY + offsetPx * 1.4;
+  svg.innerHTML = `
+    <circle cx="${cx}" cy="${cy}" r="76" fill="#050c08" stroke="${isCurrent ? '#5ef2b8' : '#3f5c87'}" stroke-width="${isCurrent ? 2.5 : 1.4}"/>
+    <line x1="52" y1="${targetY}" x2="188" y2="${targetY}" stroke="#8be0ff" stroke-width="1.4"/>
+    <line x1="${cx}" y1="${targetY-16}" x2="${cx}" y2="${targetY+16}" stroke="#8be0ff" stroke-width="1.4"/>
+    <line x1="34" y1="${cy}" x2="206" y2="${cy}" stroke="rgba(139,224,255,0.45)" stroke-width="1"/>
+    <g>
+      <line x1="${cx-20}" y1="${gy}" x2="${cx+20}" y2="${gy}" stroke="#39ff88" stroke-width="3"/>
+      <line x1="${cx}" y1="${gy-20}" x2="${cx}" y2="${gy+20}" stroke="#39ff88" stroke-width="3"/>
+    </g>
+    <text x="${cx}" y="${cy+68}" text-anchor="middle" fill="${Math.abs(offsetPx)<1.5?'#5ef2b8':'#ffc857'}" font-size="11">${label}</text>
+  `;
+}
+function renderHalfAdj(msg){
+  const e1 = halfAdj.a + halfAdj.b;
+  const e2 = halfAdj.a - halfAdj.b;
+  drawHalfFace("halfAdjSvg1", e1, `面1偏差: ${e1>=0?'+':''}${e1.toFixed(1)} 格`, halfAdj.face === 1);
+  drawHalfFace("halfAdjSvg2", e2, `面2偏差: ${e2>=0?'+':''}${e2.toFixed(1)} 格`, halfAdj.face === 2);
+  $("halfAdjCap1").textContent = halfAdj.face === 1 ? "◀ 当前对准检查的光学面 1" : "光学面 1（已随平台旋转）";
+  $("halfAdjCap2").textContent = halfAdj.face === 2 ? "◀ 当前对准检查的光学面 2" : "光学面 2（旋转 180° 后的面）";
+  const cur = halfAdj.face === 1 ? e1 : e2;
+  if(Math.abs(e1) < 1.5 && Math.abs(e2) < 1.5){
+    $("halfAdjMsg").innerHTML = "✔ 成功！两个光学面反射的绿十字都与调整叉丝重合，说明望远镜光轴已垂直于仪器主轴、载物台也已调平。";
+  } else {
+    $("halfAdjMsg").innerHTML = (msg ? msg + " ｜ " : "") + `当前检查的是光学面 ${halfAdj.face}，绿十字相对调整叉丝高度偏差 = ${cur>=0?'+':''}${cur.toFixed(1)} 格（目标：两面偏差都小于 ±1.5 格）。`;
+  }
+}
+function setupHalfAdj(){
+  $("halfBtnScope").addEventListener("click", ()=>{
+    // change a so current face residual halves: e = a + b (face1) or a - b (face2)
+    if(halfAdj.face === 1){
+      const e = halfAdj.a + halfAdj.b;
+      halfAdj.a -= e/2;
+    } else {
+      const e = halfAdj.a - halfAdj.b;
+      halfAdj.a -= e/2;
+    }
+    renderHalfAdj("已调节望远镜俯仰螺钉（当前面偏差减半）");
+  });
+  $("halfBtnStage").addEventListener("click", ()=>{
+    if(halfAdj.face === 1){
+      const e = halfAdj.a + halfAdj.b;
+      halfAdj.b -= e/2;
+    } else {
+      const e = halfAdj.a - halfAdj.b;
+      halfAdj.b += e/2;
+    }
+    renderHalfAdj("已调节载物台调平螺钉（当前面偏差减半）");
+  });
+  $("halfBtnFlip").addEventListener("click", ()=>{
+    halfAdj.face = halfAdj.face === 1 ? 2 : 1;
+    renderHalfAdj("载物台已旋转 180°，换用另一光学面检查");
+  });
+  $("halfBtnReset").addEventListener("click", ()=>{
+    halfAdj.a = Math.round(14 + Math.random()*16);
+    halfAdj.b = Math.round((Math.random()<0.5?-1:1)*(8 + Math.random()*12));
+    halfAdj.face = 1;
+    renderHalfAdj("已随机设置新的初始误差");
+  });
+  renderHalfAdj();
+}
+
+// fix row recompute cleanly
+function refreshAllRowsDirect(){
+  if(!state.direct) return;
+  for(const row of state.rows){
+    row.theta0Str = fmtDM(state.direct.posMean);
+    row.dmin = intervalFromPair(state.direct, { a: row.a, b: row.b });
+  }
+}
+
+// ---------------- Init ----------------
+function init(){
+  state.yIn = currentYIn();
+  const pm = numericPhiMin(state.apex, cauchyN(state.mat, 546.1), state.yIn);
+  state.platPhi = pm.phi + 5;
+  state.telAz = pm.dev - 1.2;
+  renderWlList();
+  renderWlSelects();
+  setupControls();
+  setupAlignControls();
+  setupHalfAdj();
+  updateTaskUI();
+  updateAll();
+}
+document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
