@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光的偏振特性研究 · 交互式虚拟实验与教程</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg2: #111b2e;
+    --panel: #162238;
+    --panel2: #1c2c47;
+    --border: #2a3d5f;
+    --text: #e6eefc;
+    --muted: #9db1d4;
+    --accent: #4cc3ff;
+    --accent2: #5ef2b8;
+    --warn: #ffc857;
+    --danger: #ff6b7a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #173259 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 14px 24px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11,18,32,0.88);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(10px);
+  }
+  .site-bar { max-width: 1560px; margin: 0 auto 8px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .site-bar a { color: var(--accent); text-decoration: none; }
+  .site-bar a:hover { text-decoration: underline; }
+  .site-bar .sep { color: var(--border); }
+  .header-inner { max-width: 1560px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: 0.5px; font-weight: 700; }
+  .subtitle { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 9px 20px; border-radius: 999px; cursor: pointer; font-size: 14.5px; font-weight: 600;
+    transition: all .18s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active { background: linear-gradient(135deg, #1f78b4, #2aa8a0); color: #fff; border-color: transparent; box-shadow: 0 4px 18px rgba(76,195,255,.25); }
+  main { max-width: 1560px; margin: 0 auto; padding: 16px 20px 40px; }
+  .hidden { display: none !important; }
+
+  .topbar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%; background: #0d1729; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 14px; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 14px; align-items: start; }
+  @media (max-width: 1180px) { .sim-layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 14px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  .card h2, .card h3 { margin: 0 0 10px; font-size: 15.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .card h2 .tag, .card h3 .tag { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .canvas-wrap { background: #070d18; border: 1px solid #1d2d4b; border-radius: 10px; overflow: hidden; position: relative; }
+  canvas { display: block; width: 100%; height: auto; }
+  .pair-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .pair-grid > .card { display: flex; flex-direction: column; }
+  @media (max-width: 860px) { .pair-grid { grid-template-columns: 1fr; } }
+
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+  .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+  .pill { background: #0d1729; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; color: var(--muted); }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .pill.ok { border-color: rgba(94,242,184,.5); color: #9ef5d2; }
+  .pill.warn { border-color: rgba(255,200,87,.5); color: #ffd984; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+  button.btn, .btn-row button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+    transition: background .15s, border-color .15s; user-select: none; touch-action: manipulation;
+  }
+  button.btn:hover, .btn-row button:hover { background: #273d63; border-color: var(--accent); }
+  button.btn:active, .btn-row button:active { transform: translateY(1px); }
+  button.primary { background: linear-gradient(135deg, #1d72b8, #239b92); border-color: transparent; color: #fff; }
+  button.primary:hover { filter: brightness(1.12); background: linear-gradient(135deg, #1d72b8, #239b92); }
+  button.good { background: #1b4d43; border-color: #2f8a78; color: #baf7e4; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .ctrl-group { border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 9px; }
+  .ctrl-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .ctrl-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #cfe2ff; display:flex; justify-content: space-between; align-items:center; }
+  .ctrl-title span.val { color: var(--accent2); font-variant-numeric: tabular-nums; }
+  .check-line { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text); cursor: pointer; user-select: none; margin-top: 6px; }
+  .check-line input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+  .tasks { list-style: none; padding: 0; margin: 8px 0 0; }
+  .tasks li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; font-size: 12.5px; margin-bottom: 5px; background: #101b30; color: var(--muted); border: 1px solid transparent; line-height: 1.45; }
+  .tasks li.done { background: rgba(94,242,184,.08); color: #c8f9e8; border-color: rgba(94,242,184,.28); }
+  .tasks li .box { flex: 0 0 auto; width: 17px; height: 17px; border-radius: 4px; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; margin-top: 1px; }
+  .tasks li.current { border-color: rgba(76,195,255,.55); color: #e6eefc; background: rgba(76,195,255,.08); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th, td { padding: 6px 6px; border-bottom: 1px solid #233455; text-align: center; }
+  th { color: var(--muted); font-weight: 600; background: #121d33; }
+  td.num { font-variant-numeric: tabular-nums; }
+  td select { padding: 4px 6px; font-size: 12px; }
+  .table-scroll { overflow-x: auto; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #1b2d4d; color: #fff; border: 1px solid var(--accent); border-radius: 10px;
+    padding: 11px 20px; font-size: 13.5px; box-shadow: 0 10px 35px rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none; transition: all .22s; z-index: 999; max-width: min(680px, 92vw); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .tut-wrap { max-width: 1120px; margin: 0 auto; }
+  .tut-toc { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 20px; margin-bottom: 18px; }
+  .tut-toc a { color: var(--accent); text-decoration: none; margin-right: 16px; font-size: 13.5px; display: inline-block; padding: 3px 0; }
+  .tut-toc a:hover { text-decoration: underline; }
+  .tut-sec { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; margin-bottom: 18px; scroll-margin-top: 110px; }
+  .tut-sec h2 { font-size: 20px; margin: 0 0 12px; color: #bfe6ff; border-left: 4px solid var(--accent); padding-left: 10px; }
+  .tut-sec h3 { font-size: 16.5px; margin: 18px 0 8px; color: #d9ecff; }
+  .tut-sec p, .tut-sec li { font-size: 14.5px; color: #d7e3f7; }
+  .tut-sec ol, .tut-sec ul { padding-left: 22px; }
+  .tut-sec li { margin-bottom: 6px; }
+  .formula {
+    background: #0c1628; border: 1px solid #244068; border-left: 4px solid var(--accent2);
+    padding: 11px 16px; border-radius: 8px; margin: 12px 0; font-size: 16px; text-align: center; color: #eafff7;
+    overflow-x: auto;
+  }
+  .callout { background: rgba(76,195,255,.08); border: 1px solid rgba(76,195,255,.3); border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 13.5px; color: #d4eeff; }
+  .callout.warn { background: rgba(255,200,87,.08); border-color: rgba(255,200,87,.35); color: #ffe7b3; }
+  .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 12px 0; align-items: start; }
+  .fig-box { background: #0a1322; border: 1px solid #223554; border-radius: 10px; padding: 10px; text-align: center; }
+  .fig-cap { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="site-bar"><a href="/">&larr; About me（Chang-Chun He）</a><span class="sep">|</span><a href="/labs/">大学物理实验演示</a></div>
+  <div class="header-inner">
+    <div>
+      <h1>光的偏振特性研究 · 虚拟仿真实验</h1>
+      <div class="subtitle">验证马吕斯定律 · 1/4 波片产生与检验线 / 圆 / 椭圆偏振光 · 偏振光检测规律 ｜ 内置完整实验教程</div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sim" id="tabBtnSim">虚拟实验台</button>
+      <button class="tab-btn" data-tab="tut" id="tabBtnTut">实验原理与操作教程</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="tab-sim">
+  <div class="topbar">
+    <div class="field">
+      <label>实验项目（对应课件两部分内容）</label>
+      <select id="modeSelect">
+        <option value="malus" selected>实验一：验证马吕斯定律（起偏器 P1 + 检偏器 P2 + 功率计）</option>
+        <option value="quarter">实验二：1/4 波片产生圆偏振光和椭圆偏振光并检测</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>激光器出射光的偏振性质（决定为何要旋转 P1 找最大功率）</label>
+      <select id="sourcePolSelect">
+        <option value="partial" selected>部分偏振光（真实半导体激光器，默认偏振度 80%）</option>
+        <option value="natural">理想自然光（旋转起偏器功率恒为 P₀/2）</option>
+        <option value="linear">理想线偏振光（激光器固有偏振极纯）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>实验重置 / 误差环境</label>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn" id="resetLabBtn">按课件初始状态重置</button>
+        <button class="btn" id="randOffsetBtn">换一组刻度误差</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-layout">
+    <div>
+      <div class="pair-grid">
+        <div class="card">
+          <h2>光路俯视示意图与探测器 <span class="tag" id="chainTag"></span></h2>
+          <div class="canvas-wrap"><canvas id="opticsCanvas" width="920" height="380"></canvas></div>
+          <div class="status-bar" id="powerPills"></div>
+          <div class="hint">下方小圆图标为各元件<strong>迎着光看的截面透振轴 / 光轴方向</strong>；元件之间的红色箭头示意光矢量振动方向与振幅大小（随光强变暗表示能量被吸收）。</div>
+        </div>
+
+        <div class="card">
+          <h2>光矢量 E 端点轨迹 <span class="tag">迎着光源看</span></h2>
+          <div class="canvas-wrap"><canvas id="ellipseCanvas" width="440" height="380"></canvas></div>
+          <div class="status-bar" id="ellipsePills"></div>
+          <div class="btn-row">
+            <button class="btn" id="pauseAnimBtn">暂停振动动画</button>
+            <label class="check-line" style="margin-top:0"><input type="checkbox" id="showRefAxes" checked> 画参考方向线</label>
+          </div>
+          <div class="hint" id="ellipseHint">此图画的是<strong>检偏器之前</strong>（插入波片时为波片之后）的光矢量运动轨迹。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>检偏器旋转光强曲线 I(θ)</span>
+          <span class="tag" id="curveTag"></span>
+        </h2>
+        <div class="canvas-wrap"><canvas id="curveCanvas" width="920" height="330"></canvas></div>
+        <div class="status-bar" id="sweepPills"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="rotateABtn">▶ 让检偏器匀速旋转一周（约 10 秒）</button>
+          <label class="check-line" style="margin-top:0" id="theoryLabel"><input type="checkbox" id="theoryCheck" checked> 画理论曲线 I₀ cos²θ</label>
+          <button class="btn" id="sweepFullCheckBtn">扫描一周求 I<sub>max</sub>、I<sub>min</sub></button>
+        </div>
+      </div>
+
+      <!-- MALUS DATA TABLE -->
+      <div class="card" id="malusTableCard">
+        <h2>马吕斯定律数据记录表 <span class="tag">θ 以功率最大位置为 0°，每隔 10° 记录至 360°（共 37 点）</span></h2>
+        <div class="btn-row">
+          <button class="btn primary" id="fillAllMalusBtn">自动完成 0°～360° 每 10° 全部测量</button>
+          <button class="btn" id="exportMalusBtn">导出马吕斯数据 CSV</button>
+          <button class="btn" id="clearMalusBtn">清空数据表</button>
+        </div>
+        <div class="table-scroll" style="max-height:300px;overflow-y:auto">
+          <table>
+            <thead>
+              <tr><th>序号</th><th>相对角 θ (°)</th><th>功率计读数 I (mW)</th><th>理论 I₀ cos²θ (mW)</th><th>I − 理论值</th><th>操作</th></tr>
+            </thead>
+            <tbody id="malusTbody"></tbody>
+          </table>
+        </div>
+        <div class="hint">数据处理要求（课件）：画出 I–θ 实验散点图以及理论曲线 I = I₀ cos²θ 对比（上方曲线图已自动叠加显示）。若 90° 处功率不完全为 0，可考虑偏振片有限消光比与杂散光的影响。</div>
+      </div>
+
+      <!-- QUARTER DATA TABLE -->
+      <div class="card hidden" id="quarterTableCard">
+        <h2>1/4 波片实验记录表 <span class="tag">对应课件表格：0°～90° 共 7 个波片角度位置</span></h2>
+        <div class="btn-row">
+          <button class="btn primary" id="fillPhenomenonBtn">自动转动 A 扫描并填入「观察到的现象」</button>
+          <button class="btn" id="checkAnswersBtn">核对偏振性质判断</button>
+          <button class="btn" id="fillAnswersBtn">填入参考偏振性质</button>
+          <button class="btn" id="exportQuarterBtn">导出记录表 CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:12%">¼ 波片角度位置 θ</th>
+                <th style="width:44%">检偏器 A 转动一周观察到的现象</th>
+                <th style="width:26%">从 1/4 波片出来的光的偏振性质</th>
+                <th style="width:18%">核对结果</th>
+              </tr>
+            </thead>
+            <tbody id="quarterTbody"></tbody>
+          </table>
+        </div>
+        <div class="hint">建议先自己动手：用左侧角度按钮把波片依次转到各行角度，再点「让检偏器匀速旋转一周」观察曲线起伏和功率数值，自己选偏振性质后再点「核对」。注意 15°、75° 时 I<sub>min</sub> 非零，不要误判成线偏振光！</div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div>
+      <div class="card">
+        <h2>实验步骤引导 <span class="tag" id="guideTag">马吕斯定律</span></h2>
+
+        <!-- MALUS GUIDE -->
+        <div id="malusGuide">
+          <ul class="tasks" id="malusTasks">
+            <li id="mStep1"><span class="box">1</span><span><strong>测量 I₀：</strong>不放偏振片 2，旋转偏振片 1 使功率最大测 I₀（下方按钮自动完成并随后放入 P2）。</span></li>
+            <li id="mStep2"><span class="box">2</span><span><strong>定 θ = 0°：</strong>放入偏振片 2，固定偏振片 1，旋转偏振片 2 以功率最大值的角度为 θ = 0°。</span></li>
+            <li id="mStep3"><span class="box">3</span><span><strong>逐点测量：</strong>每隔 10° 记录一次功率读数直到 360°，作 I–θ 图与 I₀cos²θ 图对比。</span></li>
+          </ul>
+          <div class="btn-row">
+            <button class="btn" id="toggleP2Btn">取出偏振片 P2</button>
+            <label class="check-line" style="margin-top:0"><input type="checkbox" id="lockP1Check"> 锁紧固定 P1</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="recordI0Btn">对准 P1 最大功率并记录 I₀</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="maxAimBtn">将 P2 对准功率最大位置</button>
+            <button class="btn primary" id="zeroMalusBtn">以当前 P2 位置定 θ = 0°</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="nextMalusBtn">转到下一个 10° 测点并记录</button>
+            <button class="btn" id="recordCurMalusBtn">记录当前角度读数</button>
+          </div>
+          <div class="status-bar" id="malusProgPills"></div>
+        </div>
+
+        <!-- QUARTER GUIDE -->
+        <div id="quarterGuide" class="hidden">
+          <ul class="tasks" id="quarterTasks">
+            <li id="qStep1"><span class="box">1</span><span><strong>不放 1/4 波片</strong>，使起偏器 P 与检偏器 A 透振方向垂直，观察<strong>消光</strong>。</span></li>
+            <li id="qStep2"><span class="box">2</span><span><strong>插入 1/4 波片</strong>，转动波片使<strong>再次消光</strong>（光轴与 P 偏振方向平行），以此位置定 θ = 0°。</span></li>
+            <li id="qStep3"><span class="box">3</span><span><strong>转动检偏器 A 一周</strong>，观察屏上光强（或功率）变化，判断偏振性质。</span></li>
+            <li id="qStep4"><span class="box">4</span><span><strong>波片转到 15°、30°…</strong> 重复步骤 3，填好记录表（课件还包含 45°、60°、75°、90°）。</span></li>
+          </ul>
+          <div class="btn-row">
+            <button class="btn" id="togglePlateBtn">插入 1/4 波片</button>
+            <button class="btn" id="orthoAimBtn">把 A 粗调到近似垂直 P（消光附近）</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="zeroQuarterBtn">以当前波片消光位置定 θ = 0°</button>
+            <button class="btn" id="qMinAimBtn">波片微调到消光极小</button>
+          </div>
+          <div class="ctrl-title" style="margin-top:8px">波片相对定零位置转到：</div>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="btn q-ang-btn" data-ang="0">0°</button>
+            <button class="btn q-ang-btn" data-ang="15">15°</button>
+            <button class="btn q-ang-btn" data-ang="30">30°</button>
+            <button class="btn q-ang-btn" data-ang="45">45°</button>
+            <button class="btn q-ang-btn" data-ang="60">60°</button>
+            <button class="btn q-ang-btn" data-ang="75">75°</button>
+            <button class="btn q-ang-btn" data-ang="90">90°</button>
+          </div>
+          <div class="status-bar" id="qProgPills"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>元件角度调节 <span class="tag">刻度盘读数</span></h2>
+        <div class="callout warn" id="scaleWarnBox" style="padding:8px 10px;margin:0 0 8px;font-size:12px;color:#ffe7b3">
+          课件提示<strong>「角度刻度不准确！」</strong>：刻度盘存在零点偏差。请通过「最大功率」或「消光」位置定零，而不是直接相信刻度盘上的 0°。
+        </div>
+        <label class="check-line"><input type="checkbox" id="scaleErrCheck" checked> 启用角度刻度盘零点误差</label>
+        <label class="check-line"><input type="checkbox" id="showTrueCheck"> 显示真实透振轴/光轴角度（辅助核对用）</label>
+
+        <div class="ctrl-group" style="margin-top:10px">
+          <div class="ctrl-title"><span id="pTitle">起偏器 P1 透振轴（刻度盘读数）</span> <span class="val" id="pVal">30.0°</span></div>
+          <input type="range" id="pSlider" min="0" max="360" step="0.5" value="30">
+          <div class="btn-row" style="flex-wrap:nowrap">
+            <button class="btn dial-btn" data-el="p" data-d="-5" style="flex:1;padding:5px 2px">−5°</button>
+            <button class="btn dial-btn" data-el="p" data-d="-1" style="flex:1;padding:5px 2px">−1°</button>
+            <button class="btn dial-btn" data-el="p" data-d="-0.2" style="flex:1;padding:5px 2px">−0.2°</button>
+            <button class="btn dial-btn" data-el="p" data-d="0.2" style="flex:1;padding:5px 2px">+0.2°</button>
+            <button class="btn dial-btn" data-el="p" data-d="1" style="flex:1;padding:5px 2px">+1°</button>
+            <button class="btn dial-btn" data-el="p" data-d="5" style="flex:1;padding:5px 2px">+5°</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group hidden" id="qAngleGroup">
+          <div class="ctrl-title"><span>波片光轴（刻度盘读数）</span> <span class="val" id="qVal">0.0°</span></div>
+          <input type="range" id="qSlider" min="0" max="360" step="0.5" value="0">
+          <div class="hint" id="qRelHint" style="margin-top:2px">相对定零位置：0.0°</div>
+          <div class="btn-row" style="flex-wrap:nowrap">
+            <button class="btn dial-btn" data-el="q" data-d="-5" style="flex:1;padding:5px 2px">−5°</button>
+            <button class="btn dial-btn" data-el="q" data-d="-1" style="flex:1;padding:5px 2px">−1°</button>
+            <button class="btn dial-btn" data-el="q" data-d="-0.2" style="flex:1;padding:5px 2px">−0.2°</button>
+            <button class="btn dial-btn" data-el="q" data-d="0.2" style="flex:1;padding:5px 2px">+0.2°</button>
+            <button class="btn dial-btn" data-el="q" data-d="1" style="flex:1;padding:5px 2px">+1°</button>
+            <button class="btn dial-btn" data-el="q" data-d="5" style="flex:1;padding:5px 2px">+5°</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title"><span id="aTitle">检偏器 P2 透振轴（刻度盘读数）</span> <span class="val" id="aVal">30.0°</span></div>
+          <input type="range" id="aSlider" min="0" max="360" step="0.5" value="30">
+          <div class="hint" id="aRelHint" style="margin-top:2px">相对 θ = 0° 定零位置转过：0.0°</div>
+          <div class="btn-row" style="flex-wrap:nowrap">
+            <button class="btn dial-btn" data-el="a" data-d="-10" style="flex:1;padding:5px 2px">−10°</button>
+            <button class="btn dial-btn" data-el="a" data-d="-1" style="flex:1;padding:5px 2px">−1°</button>
+            <button class="btn dial-btn" data-el="a" data-d="-0.2" style="flex:1;padding:5px 2px">−0.2°</button>
+            <button class="btn dial-btn" data-el="a" data-d="0.2" style="flex:1;padding:5px 2px">+0.2°</button>
+            <button class="btn dial-btn" data-el="a" data-d="1" style="flex:1;padding:5px 2px">+1°</button>
+            <button class="btn dial-btn" data-el="a" data-d="10" style="flex:1;padding:5px 2px">+10°</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>光源与元件参数</h2>
+        <div class="ctrl-group">
+          <div class="ctrl-title">入射激光总功率 P₀ <span class="val" id="p0Val">10.0 mW</span></div>
+          <input type="range" id="p0Slider" min="2" max="20" step="0.5" value="10">
+        </div>
+        <div class="ctrl-group" id="polDegGroup">
+          <div class="ctrl-title">激光线偏振度 P <span class="val" id="polDegVal">80%</span></div>
+          <input type="range" id="polDegSlider" min="0" max="1" step="0.01" value="0.8">
+          <div class="hint">真实半导体激光器常为部分偏振光，所以课件第 1 步要求「旋转偏振片 1 使功率最大」。偏振度设为 0 时等价于自然光。</div>
+        </div>
+        <div class="ctrl-group hidden" id="laserAxisGroup">
+          <div class="ctrl-title">激光固有偏振主方向 <span class="val" id="laserAxisVal">25°</span></div>
+          <input type="range" id="laserAxisSlider" min="0" max="180" step="1" value="25">
+        </div>
+        <div class="ctrl-group hidden" id="plateDeltaGroup">
+          <div class="field">
+            <label>波片类型（相位延迟 Δφ = 2π(nₒ−nₑ)d/λ）</label>
+            <select id="plateDeltaSelect">
+              <option value="1.5707963268" selected>1/4 波片（Δφ = π/2，本实验重点）</option>
+              <option value="3.1415926536">1/2 波片（Δφ = π，拓展：旋转线偏振方向）</option>
+              <option value="0.7853981634">1/8 波片（Δφ = π/4，拓展）</option>
+            </select>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-title">环境杂散背景光功率 <span class="val" id="bgVal">0.00 mW</span></div>
+          <input type="range" id="bgSlider" min="0" max="0.2" step="0.005" value="0">
+          <div class="hint">偏振片平行透过率取 1、垂直透过率取 0.002（消光比约 500:1），所以线偏振光检偏时极小值接近但不绝对等于 0。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TUTORIAL TAB ==================== -->
+<section id="tab-tut" class="hidden">
+<div class="tut-wrap">
+  <div class="tut-toc">
+    <strong style="margin-right:14px">目录：</strong>
+    <a href="#p1">1. 实验目的与器材</a>
+    <a href="#p2">2. 偏振光分类与马吕斯定律</a>
+    <a href="#p3">3. 波片原理（1/4 与 1/2 波片）</a>
+    <a href="#p4">4. 实验一：验证马吕斯定律</a>
+    <a href="#p5">5. 实验二：1/4 波片产生与检测偏振光</a>
+    <a href="#p6">6. 数据处理、误差与思考题</a>
+  </div>
+
+  <div class="tut-sec" id="p1">
+    <h2>1. 实验目的与器材</h2>
+    <ul>
+      <li>观察光的偏振现象，掌握<strong>各种偏振光的产生及检验方法</strong>；</li>
+      <li>掌握并<strong>验证马吕斯定律</strong>；</li>
+      <li>用 <strong>1/4 波片</strong>产生圆偏振光和椭圆偏振光，并用检偏器检测区分线偏振光、圆偏振光和椭圆偏振光。</li>
+    </ul>
+    <p><strong>实验器材：</strong>激光器（半导体激光器，常近似看作部分偏振光或自然光）、扩束镜、偏振片若干（作起偏器 P 或 P1、检偏器 A 或 P2）、1/4 波片（有些装置还可换 1/2 波片）、功率计（或光电探测器 + 数字功率表）、观察屏、光具座与角度刻度盘支架。</p>
+    <div class="callout warn"><strong>为什么要用功率计而不是只靠眼睛看明暗？</strong> 人眼对强弱变化的判断是非线性的，尤其在椭圆偏振的角位置接近 0°（如波片 θ = 15°）时，最小光强 I<sub>min</sub> 只有最大值的 tan²15° ≈ 6.7%，肉眼容易误以为已经「消光」。功率计能精确读出 I<sub>max</sub>、I<sub>min</sub>，区分「消光（I<sub>min</sub>≈0）」与「两强两弱（I<sub>min</sub>&gt;0）」。课件实验表旁也特别提醒「角度刻度不准确！」，所以找极值/消光位置比读绝对刻度可靠得多。</div>
+  </div>
+
+  <div class="tut-sec" id="p2">
+    <h2>2. 偏振光分类与马吕斯定律</h2>
+    <h3>2.1 偏振光的五种基本形态</h3>
+    <ul>
+      <li><strong>自然光</strong>：光矢量 E 在各个横截面方向均匀分布、无固定相位关系，总强度在各方向平均相等。通过理想起偏器后成为线偏振光，光强变为 <strong>I₀/2</strong>。</li>
+      <li><strong>部分偏振光</strong>：某一方向振动占优势，可看作线偏振光与自然光的混合。偏振度 P = (I<sub>max</sub> − I<sub>min</sub>)/(I<sub>max</sub> + I<sub>min</sub>)。</li>
+      <li><strong>线偏振光</strong>：光矢量端点轨迹为<strong>直线</strong>，大小随时间变化、方向不变。</li>
+      <li><strong>圆偏振光</strong>：光矢量端点轨迹为<strong>圆</strong>，大小不变、方向随时间匀速旋转。</li>
+      <li><strong>椭圆偏振光</strong>：光矢量端点轨迹为<strong>椭圆</strong>，大小和方向都随时间变化。</li>
+    </ul>
+    <div class="fig-grid">
+      <div class="fig-box">
+        <svg viewBox="0 0 560 210" width="100%">
+          <line x1="15" y1="105" x2="545" y2="105" stroke="#4cc3ff" stroke-width="2.5"/>
+          <text x="30" y="62" fill="#9db1d4" font-size="13">自然光</text>
+          <g stroke="#e6eefc" stroke-width="1.5">
+            <line x1="45" y1="88" x2="45" y2="122"/><line x1="35" y1="105" x2="55" y2="105"/>
+            <line x1="38" y1="93" x2="52" y2="117"/><line x1="52" y1="93" x2="38" y2="117"/>
+            <circle cx="45" cy="105" r="2.5" fill="#e6eefc"/>
+            <line x1="85" y1="90" x2="85" y2="120"/><line x1="77" y1="99" x2="93" y2="111"/><line x1="77" y1="111" x2="93" y2="99"/>
+          </g>
+          <ellipse cx="155" cy="105" rx="12" ry="48" fill="#2d7ca8" fill-opacity="0.55" stroke="#8be0ff" stroke-width="2"/>
+          <line x1="155" y1="68" x2="155" y2="142" stroke="#5ef2b8" stroke-width="3"/>
+          <text x="130" y="180" fill="#5ef2b8" font-size="13">起偏器 P</text>
+          <g stroke="#ff9b8a" stroke-width="2">
+            <line x1="195" y1="88" x2="195" y2="122"/><line x1="235" y1="86" x2="235" y2="124"/>
+          </g>
+          <text x="195" y="62" fill="#ff9b8a" font-size="12">线偏振（I₀/2）</text>
+          <ellipse cx="330" cy="105" rx="12" ry="48" fill="#2d7ca8" fill-opacity="0.55" stroke="#8be0ff" stroke-width="2"/>
+          <line x1="315" y1="133" x2="345" y2="77" stroke="#ffc857" stroke-width="3"/>
+          <text x="306" y="180" fill="#ffc857" font-size="13">检偏器 A</text>
+          <g stroke="#ff9b8a" stroke-width="2">
+            <line x1="385" y1="95" x2="415" y2="115"/><line x1="430" y1="95" x2="460" y2="115"/>
+          </g>
+          <rect x="480" y="82" width="50" height="46" rx="5" fill="#1c2c47" stroke="#5ef2b8"/>
+          <text x="487" y="110" fill="#5ef2b8" font-size="12">功率计</text>
+        </svg>
+        <div class="fig-cap">自然光经起偏器变为线偏振光（强度减半），再经检偏器检验</div>
+      </div>
+      <div>
+        <p><strong>马吕斯定律（Malus's law）</strong>：振幅为 A 的线偏振光射到透振方向与其夹角为 θ 的理想偏振片上，透射光振幅 A′ = A cos θ，光强：</p>
+        <div class="formula" style="font-size:20px;color:#fff;border-left-color:#ffc857">
+          I = I₀ cos²θ
+        </div>
+        <p>其中 I₀ 为入射到该偏振片上的线偏振光强。因此当两偏振片<strong>透振方向平行（θ = 0°）</strong>时 I = I₀（最亮）；<strong>垂直（θ = 90°）</strong>时 I = 0，称为<strong>消光</strong>。检偏器转一周会出现「<strong>两强两消光</strong>」。</p>
+        <div class="callout"><strong>部分偏振光检偏特点：</strong>转检偏器一周也是两强两弱，但 I<sub>min</sub> &gt; 0（无消光）。区分「椭圆偏振光」与「部分偏振光」还需要 1/4 波片（见第 5 节思考题：把椭圆偏振光通过 1/4 波片后再检偏，特定方位可转为线偏振而消光，部分偏振光则不能）。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tut-sec" id="p3">
+    <h2>3. 波片原理：o 光、e 光与相位差</h2>
+    <p>波片由<strong>双折射晶体</strong>（如方解石、云母、石英）磨制而成，厚度为 d，有一个特定的<strong>光轴方向</strong>。当线偏振光垂直射入波片时，分解为沿光轴方向和垂直光轴方向振动的两个分量（对应双折射中的 e 光与 o 光分量，振幅分别为 A<sub>e</sub> = A cos θ、A<sub>o</sub> = A sin θ，其中 θ 为起偏器透振方向与波片光轴的夹角）。两束光在晶体内折射率 n<sub>e</sub>、n<sub>o</sub> 不同，传播速度不同，穿过厚度 d 后产生<strong>相位差</strong>：</p>
+    <div class="formula">
+      光程差：δ<sub>L</sub> = |nₒ − nₑ| d ，　　相位差：Δφ = (2π/λ) |nₒ − nₑ| d
+    </div>
+    <ul>
+      <li>当 Δφ = <strong>π/2</strong>：称为 <strong>1/4 波片</strong>（λ/4 波片，注意是指光程差 (nₒ−nₑ)d = λ/4，而不是几何厚度 d = λ/4！）。</li>
+      <li>当 Δφ = <strong>π</strong>：称为 <strong>1/2 波片</strong>（半波片），出射线偏振光的振动面相对入射线偏振方向<strong>转过 2θ</strong>。</li>
+    </ul>
+    <div class="fig-grid">
+      <div class="fig-box">
+        <svg viewBox="0 0 440 250" width="100%">
+          <line x1="15" y1="125" x2="425" y2="125" stroke="#4cc3ff" stroke-width="2.5"/>
+          <ellipse cx="80" cy="125" rx="10" ry="40" fill="#2d7ca8" stroke="#8be0ff"/>
+          <line x1="80" y1="90" x2="80" y2="160" stroke="#ffc857" stroke-width="2.5"/>
+          <text x="52" y="186" fill="#9db1d4" font-size="12">起偏器 P</text>
+          <rect x="165" y="72" width="18" height="106" rx="3" fill="#2e7fb8" fill-opacity="0.4" stroke="#5ef2b8" stroke-width="1.5"/>
+          <line x1="150" y1="158" x2="200" y2="92" stroke="#5ef2b8" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="150" y="186" fill="#5ef2b8" font-size="12">波片（光轴 C）</text>
+          <text x="152" y="58" fill="#5ef2b8" font-size="11">θ 为 P 与 C 夹角</text>
+          <ellipse cx="315" cy="125" rx="10" ry="40" fill="#2d7ca8" stroke="#8be0ff"/>
+          <line x1="297" y1="146" x2="333" y2="104" stroke="#ffc857" stroke-width="2.5"/>
+          <text x="288" y="186" fill="#9db1d4" font-size="12">检偏器 A</text>
+          <rect x="388" y="96" width="38" height="58" fill="#4c5f84"/>
+          <text x="384" y="172" fill="#9db1d4" font-size="12">观察屏</text>
+        </svg>
+        <div class="fig-cap">用 1/4 波片产生椭圆/圆偏振光并检验的实验光路</div>
+      </div>
+      <div>
+        <p>从波片出射的两个正交分量在迎着光看（x 沿光轴 C，y 垂直 C）时可写成：</p>
+        <div class="formula" style="font-size:15px">
+          x = Aₑ cos(ωt) ，　y = Aₒ cos(ωt + Δφ)
+        </div>
+        <p>以 1/4 波片（Δφ = π/2）为例，消去 t 得椭圆方程 <strong>x²/Aₑ² + y²/Aₒ² = 1</strong>（长短轴正好沿光轴方向与垂直光轴方向！）：</p>
+        <ul>
+          <li><strong>θ = 0° 或 90°</strong>：A<sub>o</sub> 或 A<sub>e</sub> 为零 → 只有单一分量 → 仍为<strong>线偏振光</strong>（振动方向分别在 0° 沿光轴、90° 垂直光轴）。</li>
+          <li><strong>θ = 45°</strong>：A<sub>e</sub> = A<sub>o</sub> = A/√2 且相位差 π/2 → <strong>圆偏振光</strong>。</li>
+          <li><strong>其他角度（15°、30°、60°、75°）</strong>：A<sub>e</sub> ≠ A<sub>o</sub> 且均不为 0 → <strong>椭圆偏振光</strong>，长短轴方向沿光轴及垂直光轴方向，长短轴之比为 tan θ 或 cot θ。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="tut-sec" id="p4">
+    <h2>4. 实验一：验证马吕斯定律（课件标准步骤）</h2>
+    <ol>
+      <li><strong>测量 I₀：</strong>按「激光器 → 偏振片 1（P1）→ 功率计」放置元件（先<strong>不放偏振片 2</strong>）。旋转偏振片 1 使得功率计读数最大，测量并记录此时的最大功率 I₀。
+        <br><span style="color:#9db1d4;font-size:13.5px">为什么要求功率最大？因为半导体激光器出射常是部分偏振光（带有一致的优势振动方向），P1 转到与优势方向平行时透射功率最大；之后透射光成为沿 P1 方向纯度很高的线偏振光，为验证马吕斯定律做准备。</span></li>
+      <li><strong>定零：</strong>放入偏振片 2（检偏器），<strong>固定偏振片 1 不动</strong>，旋转偏振片 2 找到功率计读数最大的位置，<strong>以该角度位置作为 θ = 0°</strong>（因为此时 P1 与 P2 透振方向平行）。</li>
+      <li><strong>逐点读数：</strong>从 θ = 0° 开始，每隔 <strong>10°</strong> 转动偏振片 2 一次，记录一次功率计读数 I（mW），直到 θ = 360°（共 37 个数据点）。</li>
+      <li><strong>数据处理：</strong>在同一坐标系中画出 <strong>I–θ 散点图</strong>以及理论曲线 <strong>I = I₀ cos²θ</strong>，对比二者吻合程度（页面已自动绘制对比图与数据表，支持一键导出 CSV）。</li>
+    </ol>
+    <div class="callout warn"><strong>关于课件红字提示「角度刻度不准确！」：</strong> 实验中偏振片/波片支架的刻度盘安装后往往存在零点偏移（刻度盘读数 ≠ 元件真实透振方向角度），甚至可能分度不够精密。因此本实验才强调「以功率最大值的角度为 θ = 0°」「转动波片使消光后以此为 θ = 0°」。由于定零后转动的是<strong>相对转角</strong> θ = 当前读数 − 定零读数，固定的零点偏差在相减时自动抵消！本页面的「启用角度刻度盘零点误差」默认开启，正是让你亲手体验这一处理方法；偏振片微调时也应以功率极大/极小为准微调，而非死记刻度盘数值。</div>
+  </div>
+
+  <div class="tut-sec" id="p5">
+    <h2>5. 实验二：用 1/4 波片产生圆偏振光和椭圆偏振光</h2>
+    <p><strong>光路顺序（对应课件）：</strong>激光器 → 扩束镜 → 起偏器 P → 1/4 波片 → 检偏器 A → 观察屏（同时用功率计读光功率）。</p>
+    <ol>
+      <li><strong>调 P ⊥ A 消光：</strong>先<strong>不放置 1/4 波片</strong>，旋转起偏器 P 与检偏器 A 使两者透振方向互相垂直，此时观察到<strong>消光</strong>现象（屏上最暗、功率最小）。</li>
+      <li><strong>波片定零：</strong>在 P 和 A 之间<strong>插入 1/4 波片</strong>，转动 1/4 波片使屏上<strong>再次消光</strong>。此时波片的光轴方向与 P 的偏振方向相同（夹角为 0°，o/e 两分量只有一个存在），<strong>以此时 1/4 波片的角度位置为 θ = 0°</strong>。（若插入波片后不消光而是椭圆偏振，说明波片光轴与 P 成非特殊角度；慢慢转波片到最小功率处即光轴平行 P 的位置。）</li>
+      <li><strong>旋转 A 一周：</strong>保持波片不动，转动检偏器 A 一周（0°～360°），仔细观察屏上光强（及功率计读数）的变化，判断光的偏振性质。</li>
+      <li><strong>改变波片角度重复：</strong>依次将 1/4 波片转到 <strong>θ = 15°、30°、45°、60°、75°、90°</strong>（相对步骤 2 的定零位置），重复步骤 3，把结果填入下表。</li>
+    </ol>
+
+    <h3>课件记录表参考与理论判据</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>¼ 波片角度位置 θ</th><th>检偏器 A 转动一周观察到的现象</th><th>从 1/4 波片出来的光的偏振性质</th><th>理论 I<sub>min</sub>/I<sub>max</sub>（相对 P 后光强）</th></tr></thead>
+        <tbody>
+          <tr><td>0°</td><td>两强两消光</td><td>线偏振光（沿光轴方向）</td><td>0（I<sub>max</sub> = I<sub>P</sub>）</td></tr>
+          <tr><td>15°</td><td>两强两弱（很弱处接近消光但不消光）</td><td>椭圆偏振光（长轴靠近光轴）</td><td>tan²15° ≈ 0.0718（约 7.2%）</td></tr>
+          <tr><td>30°</td><td>两强两弱</td><td>椭圆偏振光</td><td>tan²30° ≈ 0.333</td></tr>
+          <tr><td>45°</td><td>光强无变化（始终均匀明亮）</td><td>圆偏振光</td><td>1（Imax = Imin = I<sub>P</sub>/2）</td></tr>
+          <tr><td>60°</td><td>两强两弱</td><td>椭圆偏振光</td><td>cot²60° = tan²30° ≈ 0.333</td></tr>
+          <tr><td>75°</td><td>两强两弱（亮斑拉得很扁，接近线偏振）</td><td>椭圆偏振光</td><td>tan²15° ≈ 0.0718</td></tr>
+          <tr><td>90°</td><td>两强两消光（消光方向相对 0° 时转了 90°）</td><td>线偏振光（垂直于光轴方向）</td><td>0（振动方向转 90°）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>三种偏振态的检测判别总结（课件核心结论）</h3>
+    <div class="formula" style="font-size:15.5px;line-height:1.9">
+      线偏振光：检偏器转一周 → <strong>两强两消光</strong><br>
+      圆偏振光：检偏器转一周 → <strong>光强无变化</strong><br>
+      椭圆偏振光：检偏器转一周 → <strong>两强两弱（两极大值相等、两极小值相等且大于零）</strong>
+    </div>
+  </div>
+
+  <div class="tut-sec" id="p6">
+    <h2>6. 数据处理、误差分析与思考题</h2>
+    <h3>6.1 马吕斯定律实验数据处理方法</h3>
+    <ul>
+      <li><strong>方法一（课件要求）：直接对比曲线。</strong>在同一图中画实测点 (θ, I) 与理论曲线 I = I₀ cos²θ。若 I₀ 测量准确且定零在真正极大处，各点应均匀落在理论曲线附近。</li>
+      <li><strong>方法二（线性化拟合，推荐加分）：</strong>令 x = cos²θ，以 x 为横轴、功率 I 为纵轴作图。由 I = I₀ cos²θ 应为过原点直线，用最小二乘拟合斜率即 I₀，并计算相关系数 R²（越接近 1 说明线性越好）。</li>
+      <li><strong>反向验证：</strong>也可以把 θ 用「相对起偏器 P1 透振方向的夹角」表示，直接检验周期是否为 180°（cos²θ 的周期是 180°，所以转一周出现两强两暗/两消光）。</li>
+    </ul>
+    <h3>6.2 误差来源</h3>
+    <ul>
+      <li><strong>定零不准（P2 未放在真正最大功率处或波片未放在真正消光处）</strong>：会使整条实测曲线相对理论曲线平移一个小角度 δθ，cos²(θ − δθ) 在 0° 和 90° 附近偏差最明显。应细调至极值/极小值并用平均值法定中心。</li>
+      <li><strong>刻度盘零点误差与回程差</strong>：刻度盘固定零点偏差在取相对转角时已消去；但齿轮/支架机械<strong>回程差</strong>要求转动测角度时始终沿同一方向逼近目标刻度。</li>
+      <li><strong>偏振片不完全理想</strong>：透振方向并非 100% 吸收垂直分量，消光比有限（本模拟约 500:1），导致 θ = 90° 附近 I<sub>min</sub> 略大于 0。</li>
+      <li><strong>激光器偏振态随温度/电流漂移、扩束镜应力双折射</strong>：会引入少量非预期相位延迟，使圆偏振光检偏时强度有轻微起伏。</li>
+      <li><strong>波片相位延迟对波长敏感</strong>：1/4 波片只对特定设计波长严格满足 Δφ = π/2；若激光波长偏离，θ = 45° 时得到的将不是严格圆偏振光而是椭圆偏振光（椭圆度偏离 1）。</li>
+      <li><strong>功率计噪声与杂散光</strong>：环境光入射探测器形成背景本底，应遮光或扣除暗背景。</li>
+    </ul>
+    <h3>6.3 典型思考题</h3>
+    <ul>
+      <li><strong>问：1/4 波片产生圆偏振光的条件是什么？为什么波片角度 θ 一定要通过消光来定 0°？</strong><br>答：入射到波片上的必须是线偏振光，且其振动方向与波片光轴夹角为 45°（保证两正交分量振幅相等 A<sub>e</sub> = A<sub>o</sub>），波片本身提供 π/2 的相位延迟。波片标称的刻度零点常有安装误差，直接转到刻度「45°」未必真的是光轴与 P 成 45°；先转到消光位置可严格确定光轴与 P 平行的真实方向，以此为基准再转 45° 才能严格保证圆偏振。</li>
+      <li><strong>问：如何用现有的偏振片和 1/4 波片区分自然光与圆偏振光？（两者单用检偏器都光强不变）</strong><br>答：在待测光与检偏器 A 之间插入 1/4 波片，再旋转 A。自然光通过 1/4 波片后仍是自然光，A 转一周光强始终不变；圆偏振光通过 1/4 波片后附加相位差 ±π/2，总相位差变为 π 或 0，<strong>变成线偏振光</strong>，再转检偏器 A 会出现两强两消光！</li>
+      <li><strong>问：如何区分椭圆偏振光与部分偏振光？</strong><br>答：同样插入 1/4 波片并转动波片。椭圆偏振光若把波片光轴对准其椭圆长轴或短轴方向，正负相位叠加后<strong>可变为线偏振光</strong>（随后检偏可消光）；部分偏振光内部各方向相位无固定关系，任何波片都不能把它变成完全线偏振光，检偏始终无消光。</li>
+      <li><strong>问：半波片（1/2 波片）对线偏振光有什么作用？</strong><br>答：不改变线偏振性质，只把线偏振光的振动方向转过 2α（α 为入射线偏振方向与波片光轴夹角）；当光轴与入射偏振方向平行或垂直（α = 0 或 90°）时出射光不变。</li>
+    </ul>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn primary" id="goSimBtn">返回虚拟实验台动手操作</button>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<div id="toast"></div>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const DEG = Math.PI/180;
+const TAU = Math.PI*2;
+
+const Q_ANGLES = [0, 15, 30, 45, 60, 75, 90];
+const Q_REFS = ["线偏振光", "椭圆偏振光", "椭圆偏振光", "圆偏振光", "椭圆偏振光", "椭圆偏振光", "线偏振光"];
+const MALUS_TARGETS = Array.from({length:37}, (_,i)=>i*10);
+
+const state = {
+  mode: "malus",
+  sourcePol: "partial",
+  polDegree: 0.80,
+  laserAxis: 25,
+  P0: 10,
+  tPerp: 0.002,
+  bgPower: 0,
+  deltaQ: Math.PI/2,
+
+  dialP: 25,
+  dialQ: 10,
+  dialA: 55,
+  hasP2: true,
+  hasQ: false,
+
+  useScaleError: true,
+  showTrue: false,
+  offsets: { p: 4.3, q: -6.2, a: -3.7 },
+  lockP1: false,
+
+  I0: null,
+  malusZeroDial: null,
+  malusRefSet: false,
+  malusMap: {},
+
+  qZeroDial: null,
+  curveRefDial: 30,
+
+  accumA: 0,
+  animPaused: false,
+  showRefAxes: true,
+  theoryCheck: true,
+  rotatingA: false,
+  qPhenomenon: Array(7).fill(""),
+  qAnswer: Array(7).fill(""),
+  qChecked: false,
+  qRowStatus: Array(7).fill(""),
+  flags: { step1Extinct: false, sweepDone: false },
+  lastTick: 0,
+  animT: 0
+};
+
+// ---------------- helpers ----------------
+function mod360(a){ return ((a % 360) + 360) % 360; }
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function trueAng(el){
+  const key = el.toUpperCase();
+  const off = state.useScaleError ? state.offsets[el] : 0;
+  return state["dial" + key] - off;
+}
+function trueAngCustomA(dialAVal){
+  const off = state.useScaleError ? state.offsets.a : 0;
+  return dialAVal - off;
+}
+
+function setupHiDPI(canvas){
+  if(!canvas.dataset.lw){
+    canvas.dataset.lw = canvas.getAttribute("width");
+    canvas.dataset.lh = canvas.getAttribute("height");
+    canvas.style.aspectRatio = canvas.dataset.lw + " / " + canvas.dataset.lh;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const lw = parseFloat(canvas.dataset.lw), lh = parseFloat(canvas.dataset.lh);
+  const bw = Math.round(lw*dpr), bh = Math.round(lh*dpr);
+  if(canvas.width !== bw || canvas.height !== bh){ canvas.width = bw; canvas.height = bh; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, width=2, head=8){
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const ang = Math.atan2(y2-y1, x2-x1);
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2 - head*Math.cos(ang-0.45), y2 - head*Math.sin(ang-0.45));
+  ctx.lineTo(x2 - head*Math.cos(ang+0.45), y2 - head*Math.sin(ang+0.45));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawDoubleArrow(ctx, cx, cy, dx, dy, color, width=2, head=6){
+  drawArrow(ctx, cx-dx, cy-dy, cx+dx, cy+dy, color, width, head);
+  drawArrow(ctx, cx+dx, cy+dy, cx-dx, cy-dy, color, width, head);
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
+}
+
+// ---------------- Mueller / Stokes physics ----------------
+function inputStokes(){
+  const p = state.sourcePol === "natural" ? 0 : (state.sourcePol === "linear" ? 1 : state.polDegree);
+  const a = 2*state.laserAxis*DEG;
+  return [state.P0, p*state.P0*Math.cos(a), p*state.P0*Math.sin(a), 0];
+}
+
+function polFilter(S, phiDeg){
+  const t1 = 1, t2 = state.tPerp;
+  const a = (t1+t2)/2, b = (t1-t2)/2;
+  const phi = phiDeg*DEG, c2 = Math.cos(2*phi), s2 = Math.sin(2*phi);
+  const cross = c2*S[1] + s2*S[2];
+  const S0o = a*S[0] + b*cross;
+  const u = b*S[0] + a*cross;
+  return [S0o, u*c2, u*s2, 0];
+}
+
+function wavePlate(S, phiCDeg, delta){
+  const b = phiCDeg*DEG, c2 = Math.cos(2*b), s2 = Math.sin(2*b);
+  const S1p = c2*S[1] + s2*S[2];
+  const S2p = -s2*S[1] + c2*S[2];
+  const S3p = S[3];
+  const cd = Math.cos(delta), sd = Math.sin(delta);
+  const S2p2 = cd*S2p - sd*S3p;
+  const S3p2 = sd*S2p + cd*S3p;
+  const S1o = c2*S1p - s2*S2p2;
+  const S2o = s2*S1p + c2*S2p2;
+  return [S[0], S1o, S2o, S3p2];
+}
+
+function computeChain(customDialA){
+  const S_in = inputStokes();
+  const S_p = polFilter(S_in, trueAng("p"));
+  let S_preA = S_p, S_afterQ = null, I_det;
+  if(state.mode === "malus"){
+    if(state.hasP2 && customDialA === undefined){
+      const S_det = polFilter(S_p, trueAng("a"));
+      I_det = S_det[0] + state.bgPower;
+    } else if(state.hasP2){
+      const S_det = polFilter(S_p, trueAngCustomA(customDialA));
+      I_det = S_det[0] + state.bgPower;
+    } else {
+      I_det = S_p[0] + state.bgPower;
+    }
+  } else {
+    S_preA = state.hasQ ? wavePlate(S_p, trueAng("q"), state.deltaQ) : S_p;
+    S_afterQ = state.hasQ ? S_preA : null;
+    const dA = customDialA === undefined ? state.dialA : customDialA;
+    const S_det = polFilter(S_preA, trueAngCustomA(dA));
+    I_det = S_det[0] + state.bgPower;
+  }
+  return { S_in, S_p, S_preA, S_afterQ, I_det };
+}
+
+function powerAtDialA(dialAVal){
+  return computeChain(dialAVal).I_det;
+}
+
+// max/min over analyzer rotation given Stokes entering analyzer
+function sweepExtrema(S_preA){
+  const t1 = 1, t2 = state.tPerp;
+  const a = (t1+t2)/2, b = (t1-t2)/2;
+  const R = Math.hypot(S_preA[1], S_preA[2]);
+  return { imax: a*S_preA[0] + b*R + state.bgPower, imin: a*S_preA[0] - b*R + state.bgPower };
+}
+
+function findOptimalDial(el){
+  // dial position of el giving max detector power (for P1 max uses no P2; for P2 max uses current P1)
+  let bestD = 0, bestP = -1;
+  for(let d=0; d<360; d+=0.25){
+    const saved = state["dial" + el.toUpperCase()];
+    state["dial" + el.toUpperCase()] = d;
+    let p;
+    if(el === "p"){
+      p = polFilter(inputStokes(), trueAng("p"))[0];
+    } else if(el === "a"){
+      p = powerAtDialA(d);
+    } else {
+      // waveplate q: minimum (extinction) or maximum? use minimum for extinction
+      p = computeChain().I_det;
+    }
+    state["dial" + el.toUpperCase()] = saved;
+    if(el === "q"){
+      if(p < bestP || bestD === 0){ bestP = p; bestD = d; }
+    } else {
+      if(p > bestP){ bestP = p; bestD = d; }
+    }
+  }
+  return bestD;
+}
+
+function bestQDExtinctionDial(){
+  // find dialQ near current dialQ that minimizes detector power (for manual fine aim)
+  let bestD = state.dialQ, bestP = Infinity;
+  for(let d=-15; d<=15; d+=0.1){
+    const cand = mod360(state.dialQ + d);
+    const saved = state.dialQ; state.dialQ = cand;
+    const p = computeChain().I_det;
+    state.dialQ = saved;
+    if(p < bestP){ bestP = p; bestD = cand; }
+  }
+  return bestD;
+}
+
+function bestAMaxDial(){
+  let bestD = state.dialA, bestP = -1;
+  for(let d=-180; d<=180; d+=0.25){
+    const cand = mod360(state.dialA + d);
+    const p = powerAtDialA(cand);
+    if(p > bestP){ bestP = p; bestD = cand; }
+  }
+  return bestD;
+}
+
+function bestAExtinctionDial(){
+  let bestD = state.dialA, bestP = Infinity;
+  for(let d=-180; d<=180; d+=0.25){
+    const cand = mod360(state.dialA + d);
+    const p = powerAtDialA(cand);
+    if(p < bestP){ bestP = p; bestD = cand; }
+  }
+  return bestD;
+}
+
+// ellipse from Stokes: returns semi-axes & major orientation in lab coords
+function ellipseParams(S){
+  const S0 = Math.max(0, S[0]);
+  const Ip = Math.hypot(S[1], S[2], S[3]);
+  if(S0 < 1e-9 || Ip < 1e-12) return { psi: 0, chi: 0, a: 0, b: 0, ratioBA: 0, S0 };
+  const psi = 0.5*Math.atan2(S[2], S[1]);
+  const chi = 0.5*Math.asin(clamp(S[3]/Ip, -1, 1));
+  const a = Math.sqrt(Ip)*Math.cos(chi), b = Math.sqrt(Ip)*Math.sin(chi);
+  return { psi, chi, a, b, ratioBA: Math.abs(b)/Math.max(1e-12, a), S0, Ip };
+}
+
+function classifyPolarization(S){
+  const ep = ellipseParams(S);
+  if(ep.S0 < 1e-6) return { label: "极弱光（接近消光）", type: "dark", ep };
+  if(ep.ratioBA < 0.05) return { label: "线偏振光", type: "linear", ep };
+  if(ep.ratioBA > 0.95) return { label: "圆偏振光", type: "circle", ep };
+  return { label: "椭圆偏振光", type: "ellipse", ep };
+}
+
+function sweepPhenomenon(ext){
+  const imax = Math.max(1e-9, ext.imax);
+  const ratio = ext.imin / imax;
+  if(ratio < 0.03) return { text: "两强两消光（两极大两极小，极小处消光）", short: "两强两消光", kind: "linear" };
+  if((ext.imax - ext.imin)/ext.imax < 0.04) return { text: "光强无变化（转一周明暗几乎不变）", short: "光强无变化", kind: "circle" };
+  return { text: `两强两弱（明暗交替但不消光，I_min/I_max ≈ ${(ratio*100).toFixed(1)}%）`, short: "两强两弱", kind: "ellipse" };
+}
+
+// ---------------- Drawing: optics bench ----------------
+function drawPolarizerIcon(ctx, x, cy, phiTrueDeg, label, dialVal, isPlate, inPath){
+  const alpha = inPath ? 1 : 0.45;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  // stand post
+  ctx.strokeStyle = "#6f82a6"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x, cy+48); ctx.lineTo(x, 314); ctx.stroke();
+  ctx.fillStyle = "#3a4d73"; ctx.fillRect(x-16, 310, 32, 6);
+  // disk body
+  ctx.fillStyle = isPlate ? "rgba(94,242,184,0.25)" : "rgba(76,165,255,0.28)";
+  ctx.strokeStyle = isPlate ? "#5ef2b8" : "#8be0ff";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(x, cy, 19, 50, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = isPlate ? "rgba(94,242,184,0.55)" : "rgba(139,224,255,0.5)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(x, cy, 11, 38, 0, 0, TAU); ctx.stroke();
+
+  // cross-section circle below bench showing exact axis direction (x right, y up)
+  const iy = 342 - 34; // place icon just below optical bench above stand base? use y = 282 left side? Better above disk:
+  ctx.restore();
+
+  // draw axis arrow on disk in perspective (local u axis = x axis foreshortened)
+  const ph = phiTrueDeg*DEG;
+  const vx = Math.cos(ph)*34, vy = -Math.sin(ph)*34;
+  drawDoubleArrow(ctx, x, cy, vx*0.65, vy, isPlate ? "#5ef2b8" : "#ffc857", 2.2, 5);
+
+  // label above disk
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = isPlate ? "#5ef2b8" : "#e6eefc";
+  ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(label, x, cy - 62);
+
+  // exact cross-section circular icon at (x, cy+76)
+  const cx = x, cc = cy + 86;
+  ctx.fillStyle = "#0b1424"; ctx.strokeStyle = "#4d6795"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cc, 20, 0, TAU); ctx.fill(); ctx.stroke();
+  const dx = 16*Math.cos(ph), dy = -16*Math.sin(ph);
+  drawDoubleArrow(ctx, cx, cc, dx, dy, isPlate ? "#5ef2b8" : "#ffc857", 2, 4);
+  if(isPlate){
+    // mark C axis end with dot
+    ctx.fillStyle = "#5ef2b8"; ctx.beginPath(); ctx.arc(cx+dx, cc+dy, 2.5, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = "#070d18";
+  ctx.fillRect(x-33, cc+23, 66, state.showTrue ? 31 : 17);
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`盘读 ${dialVal.toFixed(1)}°`, x, cc + 36);
+  if(state.showTrue){
+    ctx.fillStyle = "#5ef2b8";
+    ctx.fillText(`真 ${mod360(phiTrueDeg).toFixed(1)}°`, x, cc + 50);
+  }
+  ctx.restore();
+}
+
+function drawBeamSegment(ctx, x1, x2, y, power, pRef){
+  const frac = clamp(power/Math.max(1e-9, pRef), 0, 1.2);
+  const alpha = 0.15 + 0.85*Math.sqrt(Math.min(1, frac));
+  const lw = 1.5 + 4*Math.sqrt(Math.min(1, frac));
+  ctx.save();
+  ctx.strokeStyle = `rgba(255,85,85,${alpha.toFixed(3)})`;
+  ctx.lineWidth = lw;
+  ctx.shadowColor = "rgba(255,70,70,0.75)"; ctx.shadowBlur = 10*frac;
+  ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+  ctx.restore();
+}
+
+function drawTransverseVib(ctx, x1, x2, y, phiDeg, ampScale, color){
+  // draw small double-arrows along beam showing polarization direction (foreshortened x)
+  const n = 5;
+  const ph = phiDeg*DEG;
+  for(let i=0;i<n;i++){
+    const x = x1 + (x2-x1)*(i+0.5)/n;
+    const dx = 11*Math.cos(ph)*ampScale*0.65, dy = -11*Math.sin(ph)*ampScale;
+    if(Math.hypot(dx,dy) > 1.2) drawDoubleArrow(ctx, x, y, dx, dy, color, 1.4, 3.5);
+    else { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill(); }
+  }
+}
+
+function drawPolarizationEllipseIcon(ctx, cx, cy, rMax, ep, color){
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  const ca = Math.cos(ep.psi), sa = Math.sin(ep.psi);
+  const sc = rMax / Math.max(1e-6, Math.sqrt(ep.S0));
+  for(let i=0;i<=48;i++){
+    const t = TAU*i/48;
+    const ex = ep.a*Math.cos(t), ev = ep.b*Math.sin(t);
+    const lx = ex*ca - ev*sa, ly = ex*sa + ev*ca;
+    const px = cx + lx*sc*0.6, py = cy - ly*sc;
+    if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawOptics(){
+  const cv = $("opticsCanvas"), ctx = setupHiDPI(cv);
+  const W = 920, H = 380, cy = 160;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle = "#070d18"; ctx.fillRect(0,0,W,H);
+
+  // bench rail
+  ctx.fillStyle = "#152238"; ctx.fillRect(20, 314, 880, 12);
+  ctx.strokeStyle = "#2a3d5f"; ctx.strokeRect(20, 314, 880, 12);
+
+  const ch = computeChain();
+  const P0 = state.P0;
+  const stPName = state.sourcePol === "natural" ? "自然光" : (state.sourcePol === "linear" ? "线偏振光" : `部分偏振光 P=${Math.round(state.polDegree*100)}%`);
+  const isMalus = state.mode === "malus";
+
+  // laser box
+  ctx.fillStyle = "#1d3154"; ctx.strokeStyle = "#5b82c4"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(25, cy-28, 100, 56, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ff4d5e"; ctx.beginPath(); ctx.arc(116, cy, 5, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#e6eefc"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("激光器", 75, cy+4);
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11px sans-serif";
+  ctx.fillText(`P₀ = ${P0.toFixed(1)} mW`, 75, cy+40);
+
+  if(isMalus){
+    const xP1 = 285, xP2 = 535, xMeter = 790;
+    drawBeamSegment(ctx, 125, xP1, cy, P0, P0);
+    // incident vibration partial -> show laser axis arrows
+    drawTransverseVib(ctx, 145, xP1-15, cy, state.laserAxis, 0.8, "rgba(255,170,120,0.85)");
+
+    drawPolarizerIcon(ctx, xP1, cy, trueAng("p"), "起偏器 P1", state.dialP, false, true);
+
+    drawBeamSegment(ctx, xP1, xP2, cy, ch.S_p[0], P0);
+    drawTransverseVib(ctx, xP1+22, xP2-22, cy, trueAng("p"), Math.sqrt(ch.S_p[0]/P0)*0.95, "#ff9b8a");
+    ctx.fillStyle = "#9db1d4"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("线偏振光（沿 P1 透振方向）", (xP1+xP2)/2, cy+40);
+
+    if(state.hasP2){
+      drawPolarizerIcon(ctx, xP2, cy, trueAng("a"), "检偏器 P2", state.dialA, false, true);
+      drawBeamSegment(ctx, xP2, xMeter-45, cy, ch.I_det, P0);
+      drawTransverseVib(ctx, xP2+25, xMeter-60, cy, trueAng("a"), Math.sqrt(ch.I_det/P0)*0.95, "#5ef2b8");
+    } else {
+      drawPolarizerIcon(ctx, xP2, cy+58, trueAng("a"), "P2（已移出光路）", state.dialA, false, false);
+      drawBeamSegment(ctx, xP2, xMeter-45, cy, ch.I_det, P0);
+    }
+
+    // power meter
+    ctx.fillStyle = "#3b527d"; ctx.strokeStyle = "#8be0ff"; ctx.lineWidth = 1.5;
+    ctx.fillRect(xMeter-12, cy-32, 14, 64); ctx.strokeRect(xMeter-12, cy-32, 14, 64);
+    ctx.beginPath(); ctx.moveTo(xMeter, cy+32); ctx.lineTo(xMeter, 314); ctx.strokeStyle = "#6f82a6"; ctx.lineWidth = 3; ctx.stroke();
+    // digital meter display box
+    ctx.fillStyle = "#101c33"; ctx.strokeStyle = "#5ef2b8"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(xMeter+8, cy-58, 108, 116, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#9db1d4"; ctx.font = "12px sans-serif";
+    ctx.fillText("功率计读数", xMeter+62, cy-34);
+    ctx.fillStyle = ch.I_det > 0.02 ? "#5ef2b8" : "#7e96bd";
+    ctx.font = "bold 15px monospace";
+    ctx.fillText(`${ch.I_det.toFixed(3)} mW`, xMeter+62, cy+2);
+    ctx.fillStyle = "#cfe2ff"; ctx.font = "11px sans-serif";
+    ctx.fillText(`相对 I₀: ${state.I0 ? (ch.I_det/state.I0*100).toFixed(1)+"%" : "—"}`, xMeter+62, cy+38);
+
+    $("chainTag").textContent = `激光器 → P1 → ${state.hasP2 ? "P2 → " : "（P2 已移出）"}功率计`;
+  } else {
+    // quarter mode: laser -> expander -> P -> Q (optional) -> A -> screen (+ power readout)
+    const xExp = 180, xP = 295, xQ = 470, xA = 645, xScr = 845;
+    drawBeamSegment(ctx, 125, xScr-12, cy, state.P0, state.P0); // faint base line redrawn below per segment
+    ctx.fillStyle = "#070d18"; ctx.fillRect(126, cy-10, xScr-136, 20); // clear so segments drawn cleanly
+
+    // expander lens
+    ctx.fillStyle = "rgba(76,195,255,0.22)"; ctx.strokeStyle = "#4cc3ff"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(xExp, cy, 7, 38, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xExp, cy+38); ctx.lineTo(xExp, 314); ctx.strokeStyle = "#6f82a6"; ctx.stroke();
+    ctx.fillStyle = "#9db1d4"; ctx.font = "11.5px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("扩束镜", xExp, cy-48);
+
+    drawBeamSegment(ctx, 125, xP, cy, P0, P0);
+    drawTransverseVib(ctx, 192, xP-18, cy, state.laserAxis, 0.75, "rgba(255,170,120,0.85)");
+
+    drawPolarizerIcon(ctx, xP, cy, trueAng("p"), "起偏器 P", state.dialP, false, true);
+    drawBeamSegment(ctx, xP, xQ, cy, ch.S_p[0], P0);
+    drawTransverseVib(ctx, xP+22, xQ-22, cy, trueAng("p"), Math.sqrt(ch.S_p[0]/P0)*0.95, "#ff9b8a");
+
+    if(state.hasQ){
+      drawPolarizerIcon(ctx, xQ, cy, trueAng("q"), "1/4 波片 C", state.dialQ, true, true);
+      drawBeamSegment(ctx, xQ, xA, cy, ch.S_p[0], P0);
+      // ellipse icons along segment to show elliptical/circular/linear beam
+      const cls = classifyPolarization(ch.S_preA);
+      if(cls.type === "linear"){
+        drawTransverseVib(ctx, xQ+22, xA-22, cy, cls.ep.psi/DEG, Math.sqrt(ch.S_p[0]/P0)*0.85, "#ffc857");
+      } else {
+        for(let i=0;i<4;i++){
+          const xx = xQ + (xA-xQ)*(i+0.5)/4;
+          drawPolarizationEllipseIcon(ctx, xx, cy, 13, cls.ep, "#ffc857");
+        }
+      }
+      ctx.font = "11.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(7,13,24,0.85)"; ctx.fillRect((xQ+xA)/2-58, cy+27, 116, 18);
+      ctx.fillStyle = "#ffd166";
+      ctx.fillText(`波片后：${cls.label}`, (xQ+xA)/2, cy+40);
+    } else {
+      drawPolarizerIcon(ctx, xQ, cy+58, trueAng("q"), "1/4 波片（未插入）", state.dialQ, true, false);
+      drawBeamSegment(ctx, xQ, xA, cy, ch.S_p[0], P0);
+      drawTransverseVib(ctx, xQ+22, xA-22, cy, trueAng("p"), Math.sqrt(ch.S_p[0]/P0)*0.9, "#ff9b8a");
+    }
+
+    drawPolarizerIcon(ctx, xA, cy, trueAng("a"), "检偏器 A", state.dialA, false, true);
+    drawBeamSegment(ctx, xA, xScr-12, cy, ch.I_det, P0);
+
+    // observation screen with spot
+    ctx.fillStyle = "#6c7f9f"; ctx.fillRect(xScr-6, cy-75, 12, 150);
+    ctx.strokeStyle = "#cfe2ff"; ctx.strokeRect(xScr-6, cy-75, 12, 150);
+    const spotR = 6 + 26*Math.sqrt(clamp(ch.I_det/(state.P0*0.6), 0, 1.5));
+    const g = ctx.createRadialGradient(xScr-6, cy, 1, xScr-6, cy, spotR);
+    const bright = clamp(ch.I_det/(state.P0*0.5), 0.03, 1);
+    g.addColorStop(0, `rgba(255,235,220,${0.95*bright})`);
+    g.addColorStop(0.4, `rgba(255,80,70,${0.85*bright})`);
+    g.addColorStop(1, "rgba(255,40,40,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(xScr-6, cy, spotR, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#e6eefc"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("观察屏", xScr-6, cy+95);
+
+    // floating digital power readout panel
+    ctx.fillStyle = "#101c33"; ctx.strokeStyle = "#5ef2b8"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(722, 12, 186, 48, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#9db1d4"; ctx.font = "11.5px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("功率计/屏上光强：", 732, 31);
+    ctx.fillStyle = "#5ef2b8"; ctx.font = "bold 16px monospace";
+    ctx.fillText(`${ch.I_det.toFixed(3)} mW`, 732, 51);
+
+    $("chainTag").textContent = `激光器 → 扩束镜 → P → ${state.hasQ ? "1/4波片 → " : "（波片未插入）"}A → 观察屏`;
+  }
+
+  const stAfterP = classifyPolarization(ch.S_p);
+  const stBeforeA = classifyPolarization(ch.S_preA);
+  const ext = sweepExtrema(ch.S_preA);
+  const phen = sweepPhenomenon(ext);
+  $("powerPills").innerHTML = `
+    <span class="pill">起偏后：线偏振光（I<sub>P</sub> = <strong>${ch.S_p[0].toFixed(3)} mW</strong>）</span>
+    ${state.mode==="quarter" ? `<span class="pill">入射检偏器前偏振态：<strong>${stBeforeA.label}</strong></span>` : `<span class="pill">入射激光：${stPName}</span>`}
+    <span class="pill ${ch.I_det < 0.03*Math.max(0.01,ch.S_p[0]) ? "ok" : ""}">探测器当前功率：<strong>${ch.I_det.toFixed(3)} mW</strong></span>
+    <span class="pill">转 A 一周预测：<strong>${phen.short}</strong></span>`;
+}
+
+// ---------------- Drawing: ellipse & E vector ----------------
+function drawEllipseView(){
+  const cv = $("ellipseCanvas"), ctx = setupHiDPI(cv);
+  const W = 440, H = 380, cx = 220, cy = 172, Rref = 112;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle = "#070d18"; ctx.fillRect(0,0,W,H);
+
+  const ch = computeChain();
+  const S = ch.S_preA;
+  const ep = ellipseParams(S);
+  const cls = classifyPolarization(S);
+
+  // grid & reference circle
+  ctx.strokeStyle = "#182640"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(30, cy); ctx.lineTo(W-30, cy); ctx.moveTo(cx, 22); ctx.lineTo(cx, 322); ctx.stroke();
+  ctx.strokeStyle = "rgba(157,177,212,0.28)"; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.arc(cx, cy, Rref, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+
+  if(state.showRefAxes){
+    // P transmission axis reference line
+    drawRefAxis(ctx, cx, cy, trueAng("p"), 116, "#ff9b8a", "P 透振方向");
+    // wave plate C axis reference line
+    if(state.mode === "quarter" && state.hasQ){
+      drawRefAxis(ctx, cx, cy, trueAng("q"), 116, "#5ef2b8", "波片光轴 C");
+    }
+  }
+
+  const norm = Math.sqrt(Math.max(S[0], 1e-9));
+  const aPx = Rref * (ep.a/norm), bPx = Rref * (ep.b/norm); // b signed
+  const ca = Math.cos(ep.psi), sa = Math.sin(ep.psi);
+  const toPx = (ex, ev) => {
+    const lx = ex*ca - ev*sa, ly = ex*sa + ev*ca;
+    return [cx + lx, cy - ly];
+  };
+
+  // ellipse trace
+  ctx.save();
+  ctx.strokeStyle = cls.type === "circle" ? "#5ef2b8" : (cls.type === "linear" ? "#ff9b8a" : "#4cc3ff");
+  ctx.lineWidth = 2.4; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 6;
+  ctx.beginPath();
+  for(let i=0;i<=120;i++){
+    const t = TAU*i/120;
+    const [px, py] = toPx(aPx*Math.cos(t), bPx*Math.sin(t));
+    if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // animated E vector
+  const omegaT = state.animT;
+  const exNow = aPx*Math.cos(omegaT), evNow = bPx*Math.sin(omegaT);
+  const [tx, ty] = toPx(exNow, evNow);
+  // trail
+  for(let k=1;k<=24;k++){
+    const tp = omegaT - k*0.06;
+    const [px, py] = toPx(aPx*Math.cos(tp), bPx*Math.sin(tp));
+    ctx.fillStyle = `rgba(255,209,102,${(0.55*(1-k/25)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(px, py, 2.5, 0, TAU); ctx.fill();
+  }
+  // projection lines
+  ctx.strokeStyle = "rgba(76,195,255,0.45)"; ctx.setLineDash([3,3]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(tx, cy); ctx.lineTo(tx, ty); ctx.lineTo(cx, ty); ctx.stroke(); ctx.setLineDash([]);
+  // E arrow
+  drawArrow(ctx, cx, cy, tx, ty, "#ffd166", 3, 11);
+  ctx.fillStyle = "#ffd166"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "left";
+  ctx.fillStyle = "#070d18"; ctx.fillRect(tx-16, ty+6, 26, 15);
+  ctx.fillStyle = "#ffd166"; ctx.fillText("E", tx-6, ty+19);
+
+  // header info & bottom panel
+  ctx.fillStyle = "#cfe2ff"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(state.mode === "quarter" ? (state.hasQ ? "观测截面：1/4 波片之后（检偏器 A 之前）" : "观测截面：起偏器 P 之后（波片未插入）") : "观测截面：起偏器 P1 之后（检偏器 P2 之前）", cx, 14);
+
+  // handedness
+  const crossSign = aPx * bPx; // positive => CCW in screen (x right, y up)
+  let handStr = "方向不变（线偏振）";
+  if(cls.type !== "linear" && crossSign > 0.5) handStr = "面对光源：逆时针旋转";
+  else if(cls.type !== "linear" && crossSign < -0.5) handStr = "面对光源：顺时针旋转";
+
+  ctx.fillStyle = "#0f1b31"; ctx.strokeStyle = "#2a3d5f"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(18, 328, 404, 44, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#e6eefc"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(`偏振性质：${cls.label}`, 28, 346);
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11.5px sans-serif";
+  ctx.fillText(`b/a = ${ep.ratioBA.toFixed(3)} ｜ ${handStr}`, 28, 364);
+
+  $("ellipsePills").innerHTML = `
+    <span class="pill ${cls.type === 'linear' ? 'warn' : 'ok'}">${cls.label}</span>
+    <span class="pill">长短轴比 b/a = <strong>${ep.ratioBA.toFixed(3)}</strong></span>
+    <span class="pill">检偏后功率：<strong>${ch.I_det.toFixed(3)} mW</strong></span>`;
+}
+
+function drawRefAxis(ctx, cx, cy, phiDeg, len, color, label){
+  const ph = phiDeg*DEG;
+  const dx = len*Math.cos(ph), dy = -len*Math.sin(ph);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.1; ctx.setLineDash([5,4]); ctx.globalAlpha = 0.75;
+  ctx.beginPath(); ctx.moveTo(cx-dx, cy-dy); ctx.lineTo(cx+dx, cy+dy); ctx.stroke();
+  ctx.setLineDash([]);
+  const lx = cx + dx*1.17, ly = cy + dy*1.17 + 4;
+  ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  const w = ctx.measureText(label).width + 8;
+  ctx.fillStyle = "rgba(7,13,24,0.88)"; ctx.fillRect(lx-w/2, ly-12, w, 16);
+  ctx.fillStyle = color;
+  ctx.fillText(label, lx, ly);
+  ctx.restore();
+}
+
+// ---------------- Curve ----------------
+function niceCeil(v){
+  if(v <= 0) return 1;
+  const steps = [0.1,0.2,0.5,1,2,3,5,8,10,12,15,20,25,30];
+  for(const s of steps) if(v <= s) return s;
+  return Math.ceil(v/10)*10;
+}
+
+function drawCurve(){
+  const cv = $("curveCanvas"), ctx = setupHiDPI(cv);
+  const W = 920, H = 330, mL = 66, mR = 26, mT = 28, mB = 44;
+  const pw = W-mL-mR, ph = H-mT-mB;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle = "#070d18"; ctx.fillRect(0,0,W,H);
+
+  const N = 720;
+  const vals = [];
+  let maxI = 0.05;
+  for(let i=0;i<=N;i++){
+    const th = 360*i/N;
+    const I = powerAtDialA(state.curveRefDial + th);
+    vals.push([th, I]);
+    if(I > maxI) maxI = I;
+  }
+  if(state.mode === "malus" && state.I0 !== null) maxI = Math.max(maxI, state.I0);
+  if(state.mode === "malus"){
+    for(const k of Object.keys(state.malusMap)) maxI = Math.max(maxI, state.malusMap[k].I);
+  }
+  const yMax = niceCeil(maxI*1.06);
+  const X = th => mL + (th/360)*pw;
+  const Y = I => mT + ph*(1 - clamp(I/yMax, 0, 1));
+
+  ctx.font = "11.5px sans-serif"; ctx.fillStyle = "#9db1d4"; ctx.textAlign = "center";
+  for(let t=0;t<=360;t+=30){
+    const px = X(t);
+    ctx.strokeStyle = t%90===0 ? "#32476d" : "#17243c"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, mT); ctx.lineTo(px, mT+ph); ctx.stroke();
+    ctx.fillText(t+"°", px, mT+ph+18);
+  }
+  ctx.fillText("检偏器相对定零位置转过的角度 θ（°）", mL+pw/2, H-8);
+
+  ctx.textAlign = "right";
+  for(let k=0;k<=4;k++){
+    const Iv = yMax*k/4, py = Y(Iv);
+    ctx.strokeStyle = k===0 ? "#3d5785" : "#17243c";
+    ctx.beginPath(); ctx.moveTo(mL, py); ctx.lineTo(mL+pw, py); ctx.stroke();
+    ctx.fillText(Iv.toFixed(2), mL-8, py+4);
+  }
+  ctx.save(); ctx.translate(16, mT+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign = "center";
+  ctx.fillStyle = "#cfe2ff"; ctx.font = "12px sans-serif"; ctx.fillText("功率 I (mW)", 0, 0); ctx.restore();
+
+  const ch = computeChain();
+  if(state.mode === "quarter"){
+    const ext = sweepExtrema(ch.S_preA);
+    // draw Imax / Imin dashed horizontal lines
+    ctx.strokeStyle = "#5ef2b8"; ctx.setLineDash([4,4]); ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(mL, Y(ext.imax)); ctx.lineTo(mL+pw, Y(ext.imax)); ctx.stroke();
+    ctx.strokeStyle = "#ffc857";
+    ctx.beginPath(); ctx.moveTo(mL, Y(ext.imin)); ctx.lineTo(mL+pw, Y(ext.imin)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+    if(Math.abs(ext.imax - ext.imin) < 0.02){
+      ctx.fillStyle = "#5ef2b8";
+      ctx.fillText(`I_max ≈ I_min = ${ext.imax.toFixed(3)} mW`, mL+pw-6, Y(ext.imax)-7);
+    } else {
+      ctx.fillStyle = "#5ef2b8";
+      ctx.fillText(`Imax = ${ext.imax.toFixed(3)} mW`, mL+pw-6, Y(ext.imax)-6);
+      ctx.fillStyle = "#ffc857";
+      ctx.fillText(`Imin = ${ext.imin.toFixed(3)} mW`, mL+pw-6, Y(ext.imin)+14);
+    }
+  }
+
+
+  // actual curve from model
+  ctx.save();
+  ctx.beginPath();
+  for(let i=0;i<vals.length;i++){
+    const px = X(vals[i][0]), py = Y(vals[i][1]);
+    if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = "#4cc3ff"; ctx.lineWidth = 2.3;
+  ctx.shadowColor = "rgba(76,195,255,0.55)"; ctx.shadowBlur = 6;
+  ctx.stroke();
+  ctx.restore();
+
+  // Malus theory curve I0 cos^2(theta)
+  if(state.mode === "malus" && state.theoryCheck && state.I0 !== null){
+    ctx.save();
+    ctx.beginPath();
+    for(let i=0;i<=360;i++){
+      const th = i;
+      const Iv = state.I0 * Math.pow(Math.cos(th*DEG), 2);
+      const px = X(th), py = Y(Iv);
+      if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "rgba(94,242,184,0.95)"; ctx.setLineDash([6,4]); ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.restore();
+  }
+
+  // recorded points (malus)
+  if(state.mode === "malus"){
+    ctx.fillStyle = "#ffb347";
+    for(const k of Object.keys(state.malusMap)){
+      const r = state.malusMap[k];
+      ctx.beginPath(); ctx.arc(X(r.theta), Y(r.I), 4, 0, TAU); ctx.fill();
+    }
+  }
+
+  // current angle marker
+  const thCur = mod360(state.dialA - state.curveRefDial);
+  ctx.strokeStyle = "rgba(255,209,102,0.45)"; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(X(thCur), mT); ctx.lineTo(X(thCur), mT+ph); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#ffd166"; ctx.strokeStyle = "#070d18"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(X(thCur), Y(ch.I_det), 6, 0, TAU); ctx.fill(); ctx.stroke();
+
+  const xNote = state.mode === "malus" ? `蓝实线：当前系统实测曲线｜绿虚线：I₀cos²θ（${state.I0 ? `I₀=${state.I0.toFixed(3)}mW` : "尚未测 I₀"}）｜黄点：数据表记录点` : `蓝实线：A 转动一周的理论光强曲线｜黄点：当前位置（θ=${thCur.toFixed(1)}°）`;
+  $("curveTag").textContent = xNote;
+
+  if(state.mode === "quarter"){
+    const ext = sweepExtrema(ch.S_preA);
+    const phen = sweepPhenomenon(ext);
+    const kindLabel = { linear: "线偏振特征", circle: "圆偏振特征", ellipse: "椭圆偏振特征" }[phen.kind];
+    $("sweepPills").innerHTML = `
+      <span class="pill">A 转一周 Imax = <strong>${ext.imax.toFixed(3)} mW</strong></span>
+      <span class="pill">Imin = <strong>${ext.imin.toFixed(3)} mW</strong></span>
+      <span class="pill">I<sub>min</sub>/I<sub>max</sub> = <strong>${(ext.imin/Math.max(1e-9,ext.imax)*100).toFixed(2)}%</strong></span>
+      <span class="pill ok">现象判定：<strong>${phen.short}</strong>（${kindLabel}）</span>`;
+  } else {
+    const thNow = mod360(state.dialA - state.malusZeroDial);
+    $("sweepPills").innerHTML = `
+      <span class="pill">当前 θ = <strong>${mod360(state.dialA - state.curveRefDial).toFixed(1)}°</strong>（相对曲线定零）</span>
+      <span class="pill">当前功率 I = <strong>${ch.I_det.toFixed(3)} mW</strong></span>
+      <span class="pill">θ 相对马吕斯定零 = <strong>${state.malusZeroDial === null ? "未定零" : thNow.toFixed(1)+"°"}</strong></span>`;
+  }
+}
+
+// ---------------- Tables & guide state ----------------
+function malusRowCount10(){
+  let cnt = 0;
+  for(const t of MALUS_TARGETS){
+    const key = t.toFixed(2);
+    if(state.malusMap[key]) cnt++;
+  }
+  return cnt;
+}
+
+function renderMalusTable(){
+  const keys = Object.keys(state.malusMap).map(Number).sort((a,b)=>a-b);
+  const tb = $("malusTbody");
+  if(!keys.length){
+    tb.innerHTML = `<tr><td colspan="6" style="color:#6f85ab;padding:16px">暂无数据。可先完成步骤 1、2，再点「转到下一个 10° 测点并记录」或「自动完成全部测量」。</td></tr>`;
+    return;
+  }
+  tb.innerHTML = keys.map((k, idx) => {
+    const r = state.malusMap[k.toFixed(2)];
+    const thTh = state.I0 !== null ? state.I0*Math.pow(Math.cos(r.theta*DEG),2) : null;
+    const diff = thTh !== null ? (r.I - thTh) : null;
+    return `<tr>
+      <td class="num">${idx+1}</td><td class="num">${r.theta.toFixed(r.theta%1===0?0:1)}°</td>
+      <td class="num"><strong>${r.I.toFixed(3)}</strong></td>
+      <td class="num">${thTh !== null ? thTh.toFixed(3) : "—"}</td>
+      <td class="num" style="color:${diff!==null && Math.abs(diff)<0.08*Math.max(0.5,state.I0||1) ? '#5ef2b8' : '#ffc857'}">${diff !== null ? (diff>=0?"+":"")+diff.toFixed(3) : "—"}</td>
+      <td><button class="btn del-mrow" data-key="${k.toFixed(2)}" style="padding:3px 8px;font-size:11px">删除</button></td>
+    </tr>`;
+  }).join("");
+  tb.querySelectorAll(".del-mrow").forEach(b => b.addEventListener("click", ()=>{
+    delete state.malusMap[b.dataset.key];
+    refreshUI();
+  }));
+}
+
+function renderQuarterTable(){
+  const tb = $("quarterTbody");
+  tb.innerHTML = Q_ANGLES.map((ang, i) => {
+    let statusHtml = "";
+    if(state.qChecked){
+      if(!state.qAnswer[i]) statusHtml = `<span style="color:#9db1d4">未作答</span>`;
+      else if(state.qAnswer[i] === Q_REFS[i]) statusHtml = `<span style="color:#5ef2b8">✓ 正确</span>`;
+      else statusHtml = `<span style="color:#ff8a9b">应为：${Q_REFS[i]}</span>`;
+    }
+    const opts = ["", "线偏振光", "圆偏振光", "椭圆偏振光"].map(v =>
+      `<option value="${v}" ${state.qAnswer[i]===v ? "selected" : ""}>${v || "（请选择）"}</option>`).join("");
+    return `<tr>
+      <td class="num"><strong>${ang}°</strong></td>
+      <td style="text-align:left;color:${state.qPhenomenon[i] ? '#e6eefc' : '#6f85ab'};font-size:12px">${state.qPhenomenon[i] || "（未记录）"}</td>
+      <td><select class="q-ans-sel" data-idx="${i}">${opts}</select></td>
+      <td>${statusHtml}</td>
+    </tr>`;
+  }).join("");
+  tb.querySelectorAll(".q-ans-sel").forEach(sel => sel.addEventListener("change", ()=>{
+    const i = parseInt(sel.dataset.idx, 10);
+    state.qAnswer[i] = sel.value;
+    state.qChecked = false;
+    renderQuarterTable();
+  }));
+}
+
+function updateGuides(){
+  const ch = computeChain();
+  if(state.mode === "malus"){
+    $("guideTag").textContent = "马吕斯定律";
+    const cnt = malusRowCount10();
+    const s1Done = state.I0 !== null;
+    const s2Done = s1Done && state.malusRefSet && state.hasP2;
+    const s3Done = cnt >= 37;
+    setTaskClass("mStep1", s1Done, !s1Done, s1Done ? "✓" : "1");
+    setTaskClass("mStep2", s2Done, s1Done && !s2Done, s2Done ? "✓" : "2");
+    setTaskClass("mStep3", s3Done, s2Done && !s3Done, s3Done ? "✓" : "3");
+    $("toggleP2Btn").textContent = state.hasP2 ? "取出偏振片 P2" : "放入偏振片 P2";
+    $("malusProgPills").innerHTML = `
+      <span class="pill">I₀ = <strong>${state.I0 !== null ? state.I0.toFixed(3)+" mW" : "未测"}</strong></span>
+      <span class="pill ${s2Done ? 'ok' : ''}">θ=0° 定零：<strong>${state.malusRefSet ? "已完成" : "未完成"}</strong></span>
+      <span class="pill ${s3Done ? 'ok' : ''}">整 10° 测点进度：<strong>${cnt} / 37</strong></span>`;
+  } else {
+    $("guideTag").textContent = "1/4 波片实验";
+    // check extinction step1 live
+    if(!state.hasQ){
+      const pRel = (ch.I_det - state.bgPower) / Math.max(1e-9, ch.S_p[0]);
+      if(pRel < 0.03) state.flags.step1Extinct = true;
+    }
+    // track visited waveplate angles
+    const relQ = state.qZeroDial !== null ? mod360(state.dialQ - state.qZeroDial) : null;
+    if(relQ !== null && state.hasQ){
+      for(const ang of Q_ANGLES){
+        const diff = Math.abs(((relQ - ang + 540)%360) - 180);
+        const d2 = 180 - diff;
+        if(Math.min(d2, 180-d2) < 0.5) state.visitedQ = state.visitedQ || new Set(), state.visitedQ.add(ang);
+      }
+    }
+    const visitedCnt = state.visitedQ ? state.visitedQ.size : 0;
+    const s1Done = state.flags.step1Extinct;
+    const s2Done = state.hasQ && state.qZeroDial !== null;
+    const s3Done = state.accumA >= 340 || state.flags.sweepDone;
+    const s4Done = visitedCnt >= 7 || state.qPhenomenon.every(v => !!v);
+    setTaskClass("qStep1", s1Done, !s1Done, s1Done ? "✓" : "1");
+    setTaskClass("qStep2", s2Done, s1Done && !s2Done, s2Done ? "✓" : "2");
+    setTaskClass("qStep3", s3Done, s2Done && !s3Done, s3Done ? "✓" : "3");
+    setTaskClass("qStep4", s4Done, s3Done && !s4Done, s4Done ? "✓" : "4");
+    $("togglePlateBtn").textContent = state.hasQ ? "移出 1/4 波片" : "插入 1/4 波片";
+    const qRelTxt = state.qZeroDial === null ? "未定零（先插入波片转消光）" : `${mod360(state.dialQ - state.qZeroDial).toFixed(1)}°`;
+    $("qProgPills").innerHTML = `
+      <span class="pill">波片相对 θ：<strong>${qRelTxt}</strong></span>
+      <span class="pill">已访问课件角度数：<strong>${visitedCnt} / 7</strong></span>`;
+  }
+}
+
+function setTaskClass(id, done, current, boxText){
+  const el = $(id);
+  el.classList.toggle("done", done);
+  el.classList.toggle("current", current && !done);
+  el.querySelector(".box").textContent = boxText;
+}
+
+function syncControls(){
+  const isM = state.mode === "malus";
+  $("modeSelect").value = state.mode;
+  $("sourcePolSelect").value = state.sourcePol;
+  $("malusGuide").classList.toggle("hidden", !isM);
+  $("quarterGuide").classList.toggle("hidden", isM);
+  $("malusTableCard").classList.toggle("hidden", !isM);
+  $("quarterTableCard").classList.toggle("hidden", isM);
+  $("qAngleGroup").classList.toggle("hidden", isM);
+  $("theoryLabel").classList.toggle("hidden", !isM);
+  $("sweepFullCheckBtn").classList.toggle("hidden", false);
+
+  $("pTitle").textContent = isM ? "起偏器 P1 透振轴（刻度盘读数）" : "起偏器 P 透振轴（刻度盘读数）";
+  $("aTitle").textContent = isM ? (state.hasP2 ? "检偏器 P2 透振轴（刻度盘读数）" : "检偏器 P2 刻度盘（当前已移出光路）") : "检偏器 A 透振轴（刻度盘读数）";
+  $("pSlider").value = state.dialP;
+  $("pSlider").disabled = state.lockP1;
+  $("pVal").textContent = fmtAng(state.dialP, trueAng("p"));
+  document.querySelectorAll('.dial-btn[data-el="p"]').forEach(b => b.disabled = state.lockP1);
+  $("lockP1Check").checked = state.lockP1;
+
+  $("qSlider").value = state.dialQ;
+  $("qVal").textContent = fmtAng(state.dialQ, trueAng("q"));
+  $("qRelHint").textContent = state.qZeroDial === null ? "尚未定零（步骤 2 消光后定 θ = 0°）" : `相对波片 θ = 0° 位置转过：${mod360(state.dialQ - state.qZeroDial).toFixed(1)}°`;
+
+  $("aSlider").value = state.dialA;
+  $("aVal").textContent = fmtAng(state.dialA, trueAng("a"));
+  $("aRelHint").textContent = `相对当前曲线定零位置转过：${mod360(state.dialA - state.curveRefDial).toFixed(1)}°`;
+
+  $("scaleErrCheck").checked = state.useScaleError;
+  $("showTrueCheck").checked = state.showTrue;
+  $("scaleWarnBox").style.opacity = state.useScaleError ? "1" : "0.4";
+
+  $("p0Slider").value = state.P0; $("p0Val").textContent = `${state.P0.toFixed(1)} mW`;
+  $("sourcePolSelect").value = state.sourcePol;
+  $("polDegGroup").classList.toggle("hidden", state.sourcePol !== "partial");
+  $("laserAxisGroup").classList.toggle("hidden", state.sourcePol === "natural");
+  $("polDegSlider").value = state.polDegree; $("polDegVal").textContent = `${Math.round(state.polDegree*100)}%`;
+  $("laserAxisSlider").value = state.laserAxis; $("laserAxisVal").textContent = `${state.laserAxis}°`;
+  $("plateDeltaGroup").classList.toggle("hidden", isM);
+  $("bgSlider").value = state.bgPower; $("bgVal").textContent = `${state.bgPower.toFixed(3)} mW`;
+  $("pauseAnimBtn").textContent = state.animPaused ? "继续振动动画" : "暂停振动动画";
+  $("rotateABtn").textContent = state.rotatingA ? "■ 停止检偏器旋转" : "▶ 让检偏器匀速旋转一周（约 10 秒）";
+}
+
+function fmtAng(dial, tru){
+  const s = `${mod360(dial).toFixed(1)}°`;
+  return state.showTrue ? `${s}（真 ${mod360(tru).toFixed(1)}°）` : s;
+}
+
+function refreshUI(){
+  syncControls();
+  drawOptics();
+  renderMalusTable();
+  renderQuarterTable();
+  updateGuides();
+  drawCurve();
+  drawEllipseView();
+}
+
+// ---------------- Workflows ----------------
+function setMode(m){
+  stopRotateA();
+  state.mode = m;
+  if(m === "malus"){
+    // sensible initial malus: P2 near P1
+    state.dialP = 25;
+    state.dialA = 25;
+    state.hasP2 = true;
+    state.I0 = null; state.malusRefSet = false; state.malusZeroDial = null;
+    state.malusMap = {};
+    state.malusRefSet = false;
+    // set initial curve zero near P2 parallel to P1 (approx using true angles)
+    const p1 = trueAng("p"), offA = state.useScaleError ? state.offsets.a : 0;
+    state.curveRefDial = mod360(p1 + offA);
+    state.dialA = mod360(state.curveRefDial + 30);
+    toast("已切换到实验一：验证马吕斯定律。建议按右侧步骤 1 → 2 → 3 操作。");
+  } else {
+    // quarter initial per PPT: P & A crossed (near extinction), no plate
+    state.hasQ = false; state.qZeroDial = null;
+    const p1 = trueAng("p");
+    const offA = state.useScaleError ? state.offsets.a : 0;
+    // find dialA that makes trueA = trueP + 90: dialA - offA = p1 + 90 => dialA = p1 + 90 + offA
+    const dCross = mod360(p1 + 90 + offA);
+    state.dialA = mod360(dCross + 6); // slightly off exact cross so student can fine tune extinction
+    state.curveRefDial = dCross;
+    state.dialQ = 30;
+    state.accumA = 0;
+    state.flags.step1Extinct = false; state.flags.sweepDone = false;
+    state.qPhenomenon = Array(7).fill("");
+    state.qAnswer = Array(7).fill("");
+    state.qChecked = false;
+    state.visitedQ = new Set();
+    toast("已切换到实验二：按课件步骤 1（不放波片先调 P 与 A 垂直消光）开始。");
+  }
+  refreshUI();
+}
+
+function measureI0Auto(){
+  // Step 1: remove P2 if present, rotate P1 to maximum, record I0, then auto-insert P2 & lock P1 per PPT
+  state.hasP2 = false;
+  let bestD = state.dialP, bestI = -1;
+  for(let d=0; d<360; d+=0.5){
+    const saved = state.dialP; state.dialP = d;
+    const I = polFilter(inputStokes(), trueAng("p"))[0];
+    state.dialP = saved;
+    if(I > bestI){ bestI = I; bestD = d; }
+  }
+  state.dialP = bestD;
+  const I0 = polFilter(inputStokes(), trueAng("p"))[0] + state.bgPower;
+  state.I0 = I0;
+  state.hasP2 = true;
+  state.lockP1 = true;
+  // put P2 near parallel but slightly off max so student can find max
+  const maxA = bestAMaxDial();
+  state.dialA = mod360(maxA + 32);
+  toast(`已测得 I₀ = ${I0.toFixed(3)} mW。已按步骤 2 自动放入 P2 并锁紧 P1（当前 P2 偏离最大功率约 32°，请旋转 P2 找到最大功率再定 θ=0°）。`);
+  refreshUI();
+}
+
+function zeroMalus(){
+  if(!state.hasP2){ state.hasP2 = true; toast("已自动把偏振片 P2 放入光路。"); }
+  const pNow = computeChain().I_det, pMax = sweepExtrema(computeChain().S_p).imax;
+  if(pMax > 0 && (pMax - pNow)/pMax > 0.03){
+    toast("提示：当前 P2 位置不在最大功率处！已暂按当前位置定零，建议点击「将 P2 对准功率最大位置」后重新定零（或手动微调）。");
+  }
+  state.malusZeroDial = state.dialA;
+  state.curveRefDial = state.dialA;
+  state.malusRefSet = true;
+  state.malusMap = {}; // restart relative theta table on new zero
+  toast("已将当前 P2 位置定为 θ = 0°（已清空旧定零数据，确保所有 θ 相对同一零点）。可开始每隔 10° 记录。");
+  refreshUI();
+}
+
+function recordMalusAtTheta(thetaVal, dialAVal){
+  const I = powerAtDialA(dialAVal);
+  const key = Number(thetaVal.toFixed(2)).toFixed(2);
+  state.malusMap[key] = { theta: Number(thetaVal.toFixed(2)), I };
+}
+
+function recordCurrentMalus(){
+  const theta = mod360(state.dialA - state.curveRefDial);
+  recordMalusAtTheta(theta, state.dialA);
+  toast(`已记录 θ = ${theta.toFixed(1)}°，I = ${computeChain().I_det.toFixed(3)} mW`);
+  refreshUI();
+}
+
+function nextMalus(){
+  state.hasP2 = true;
+  const cnt = malusRowCount10();
+  if(cnt >= 37){ toast("0°～360° 每 10° 的 37 个测点已全部测完！可导出 CSV 或在上方查看 I–θ 对比曲线。"); return; }
+  const nextT = MALUS_TARGETS.find(t => !state.malusMap[t.toFixed(2)]);
+  state.dialA = mod360(state.curveRefDial + nextT);
+  recordMalusAtTheta(nextT, state.dialA);
+  refreshUI();
+  if(nextT === 360) toast("已全部记录完成！看上方实测散点与绿色 I₀cos²θ 理论曲线的吻合情况。");
+}
+
+function zeroQuarter(){
+  if(!state.hasQ){ toast("请先点击「插入 1/4 波片」，再转动波片找到消光位置后定零！"); return; }
+  state.qZeroDial = state.dialQ;
+  toast(`已将当前波片位置定为相对 θ = 0°（光轴与 P 透振方向平行）。现在可转 A 一周或点下方 15°～90° 快捷按钮。`);
+  refreshUI();
+}
+
+function exportCSV(filename, rows){
+  const csv = "﻿" + rows.map(r => r.map(c => {
+    const s = String(c === undefined || c === null ? "" : c);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  toast("已导出：" + filename);
+}
+
+function setDialA(v){
+  const nv = mod360(v);
+  let diff = nv - state.dialA;
+  if(diff > 180) diff -= 360;
+  if(diff < -180) diff += 360;
+  state.accumA += Math.abs(diff);
+  state.dialA = nv;
+}
+
+let animId = null;
+function tick(ts){
+  if(!state.lastTick) state.lastTick = ts;
+  const dt = Math.min(0.06, (ts - state.lastTick)/1000);
+  state.lastTick = ts;
+  if(!state.animPaused) state.animT += dt * 2.4; // slow visual frequency (rad/s scaled for visibility)
+  if(state.rotatingA){
+    const prev = state.dialA;
+    state._rotAccum = (state._rotAccum || 0) + dt * 36; // 360° in 10 s
+    if(state._rotAccum >= 360){
+      state._rotAccum = 0;
+      state.dialA = state._rotStartDial;
+      stopRotateA();
+      state.flags.sweepDone = true;
+      toast("检偏器已转满一周（360°）。");
+    } else {
+      setDialA(state._rotStartDial + state._rotAccum);
+    }
+  }
+  // redraw dynamic views smoothly
+  if(!$("tab-sim").classList.contains("hidden")){
+    drawEllipseView();
+    if(state.rotatingA || !state.animPaused){
+      drawCurve();
+      drawOptics();
+    }
+    if(state.rotatingA){
+      // light-weight sync of angle readouts only during rotation
+      $("aSlider").value = state.dialA;
+      $("aVal").textContent = fmtAng(state.dialA, trueAng("a"));
+      $("aRelHint").textContent = `相对当前曲线定零位置转过：${mod360(state.dialA - state.curveRefDial).toFixed(1)}°`;
+    }
+  }
+  animId = requestAnimationFrame(tick);
+}
+
+function startRotateA(){
+  if(state.rotatingA){ stopRotateA(); syncControls(); return; }
+  state._rotAccum = 0;
+  state._rotStartDial = state.dialA;
+  state.rotatingA = true;
+  refreshUI();
+}
+function stopRotateA(){
+  if(state.rotatingA){
+    state.rotatingA = false;
+    state.accumA += 360; // ensure task 3 flagged if completed
+  }
+}
+
+// ---------------- Bind ----------------
+function bindEvents(){
+  $("tabBtnSim").addEventListener("click", ()=>showTab("sim"));
+  $("tabBtnTut").addEventListener("click", ()=>showTab("tut"));
+  $("goSimBtn").addEventListener("click", ()=>{ showTab("sim"); window.scrollTo({top:0, behavior:"smooth"}); });
+  function showTab(t){
+    $("tab-sim").classList.toggle("hidden", t !== "sim");
+    $("tab-tut").classList.toggle("hidden", t !== "tut");
+    $("tabBtnSim").classList.toggle("active", t === "sim");
+    $("tabBtnTut").classList.toggle("active", t === "tut");
+    if(t === "sim") refreshUI();
+  }
+
+  $("modeSelect").addEventListener("change", e => setMode(e.target.value));
+  $("sourcePolSelect").addEventListener("change", e => { state.sourcePol = e.target.value; refreshUI(); });
+
+  $("resetLabBtn").addEventListener("click", ()=>{
+    state.dialP = 25; state.dialQ = 10; state.dialA = 25;
+    state.hasP2 = true; state.hasQ = false;
+    state.I0 = null; state.malusZeroDial = null; state.malusRefSet = false; state.malusMap = {};
+    state.qZeroDial = null; state.qPhenomenon = Array(7).fill(""); state.qAnswer = Array(7).fill(""); state.qChecked = false;
+    state.accumA = 0; state.flags = { step1Extinct: false, sweepDone: false };
+    if(state.mode === "malus"){
+      const offA = state.useScaleError ? state.offsets.a : 0;
+      state.curveRefDial = mod360(trueAng("p") + offA);
+      state.dialA = mod360(state.curveRefDial + 30);
+    } else setMode("quarter");
+    refreshUI();
+    toast("已恢复当前实验项目的初始状态。");
+  });
+
+  $("randOffsetBtn").addEventListener("click", ()=>{
+    const rnd = ()=> +((Math.random()*14 - 7).toFixed(1));
+    state.offsets = { p: rnd(), q: rnd(), a: rnd() };
+    toast("已随机更换三个刻度盘的零点偏差（读数不变、真实角度已变），需重新找极值/消光定零！");
+    refreshUI();
+  });
+
+  // guides malus
+  $("toggleP2Btn").addEventListener("click", ()=>{
+    state.hasP2 = !state.hasP2; refreshUI();
+  });
+  $("lockP1Check").addEventListener("change", e => { state.lockP1 = e.target.checked; refreshUI(); });
+  $("recordI0Btn").addEventListener("click", measureI0Auto);
+  $("maxAimBtn").addEventListener("click", ()=>{
+    state.hasP2 = true;
+    state.dialA = bestAMaxDial();
+    toast("P2 已转到功率计读数最大的位置，现在可点击「以当前 P2 位置定 θ = 0°」。");
+    refreshUI();
+  });
+  $("zeroMalusBtn").addEventListener("click", zeroMalus);
+  $("nextMalusBtn").addEventListener("click", nextMalus);
+  $("recordCurMalusBtn").addEventListener("click", recordCurrentMalus);
+
+  $("fillAllMalusBtn").addEventListener("click", ()=>{
+    state.hasP2 = true;
+    if(!state.malusRefSet){
+      // set zero at current max power automatically
+      state.dialA = bestAMaxDial();
+      state.malusZeroDial = state.dialA; state.curveRefDial = state.dialA;
+      state.malusRefSet = true;
+    }
+    if(state.I0 === null){
+      const savedP2 = state.hasP2; state.hasP2 = false;
+      state.I0 = computeChain().I_det; // approximate current P1; better compute max P1
+      let bestI = 0;
+      for(let d=0; d<180; d+=0.5){ const v = polFilter(inputStokes(), d)[0]; if(v>bestI) bestI = v; }
+      state.I0 = bestI + state.bgPower;
+      state.hasP2 = savedP2;
+    }
+    state.malusMap = {};
+    for(const t of MALUS_TARGETS) recordMalusAtTheta(t, state.curveRefDial + t);
+    refreshUI();
+    toast("已按当前定零位置完成 0°～360° 全部 37 点测量，散点与理论曲线已叠加显示。");
+  });
+  $("exportMalusBtn").addEventListener("click", ()=>{
+    const rows = [["序号","θ(°)","功率计读数 I (mW)","理论 I0*cos^2(theta) (mW)"],];
+    Object.keys(state.malusMap).map(Number).sort((a,b)=>a-b).forEach((k,i)=>{
+      const r = state.malusMap[k.toFixed(2)];
+      rows.push([i+1, r.theta, r.I.toFixed(4), state.I0 !== null ? (state.I0*Math.pow(Math.cos(r.theta*DEG),2)).toFixed(4) : ""]);
+    });
+    exportCSV("马吕斯定律_实验数据.csv", rows);
+  });
+  $("clearMalusBtn").addEventListener("click", ()=>{ state.malusMap = {}; refreshUI(); });
+
+  // quarter guide
+  $("togglePlateBtn").addEventListener("click", ()=>{
+    state.hasQ = !state.hasQ;
+    refreshUI();
+  });
+  $("orthoAimBtn").addEventListener("click", ()=>{
+    state.hasQ = false;
+    // set A dial to crossed with P plus tiny 2 deg offset so user can still fine tune
+    const offA = state.useScaleError ? state.offsets.a : 0;
+    state.dialA = mod360(trueAng("p") + 90 + offA);
+    state.curveRefDial = state.dialA;
+    refreshUI();
+    toast("已移出波片并把 A 转到与 P 垂直的位置（消光附近），可观察功率接近 0。");
+  });
+  $("zeroQuarterBtn").addEventListener("click", zeroQuarter);
+  $("qMinAimBtn").addEventListener("click", ()=>{
+    if(!state.hasQ){ toast("请先插入 1/4 波片。"); return; }
+    state.dialQ = bestQDExtinctionDial();
+    toast(`已把波片调到当前位置附近的最小功率点（I = ${computeChain().I_det.toFixed(4)} mW），确认最小后可定 θ = 0°。`);
+    refreshUI();
+  });
+  document.querySelectorAll(".q-ang-btn").forEach(b => b.addEventListener("click", ()=>{
+    if(state.qZeroDial === null){
+      toast("尚未定零！请先完成步骤 2（插入波片、找到消光、点击定 θ = 0°）。");
+      return;
+    }
+    state.dialQ = mod360(state.qZeroDial + parseFloat(b.dataset.ang));
+    refreshUI();
+  }));
+
+  // dial sliders and buttons
+  $("pSlider").addEventListener("input", e => { if(!state.lockP1){ state.dialP = parseFloat(e.target.value); refreshUI(); } });
+  $("qSlider").addEventListener("input", e => { state.dialQ = parseFloat(e.target.value); refreshUI(); });
+  $("aSlider").addEventListener("input", e => { setDialA(parseFloat(e.target.value)); refreshUI(); });
+
+  document.querySelectorAll(".dial-btn").forEach(b => b.addEventListener("click", ()=>{
+    const el = b.dataset.el, d = parseFloat(b.dataset.d);
+    if(el === "p"){ if(!state.lockP1) state.dialP = mod360(state.dialP + d); }
+    else if(el === "q") state.dialQ = mod360(state.dialQ + d);
+    else setDialA(state.dialA + d);
+    refreshUI();
+  }));
+
+  $("scaleErrCheck").addEventListener("change", e => {
+    const on = e.target.checked;
+    // preserve true angles when toggling error off/on so optics doesn't jump unexpectedly
+    const tp = trueAng("p"), tq = trueAng("q"), ta = trueAng("a");
+    state.useScaleError = on;
+    if(!on){
+      // offsets kept stored; trueAng ignores offsets -> angles jump unless we compensate dial
+    }
+    state.dialP = mod360(tp + (on ? state.offsets.p : 0));
+    state.dialQ = mod360(tq + (on ? state.offsets.q : 0));
+    state.dialA = mod360(ta + (on ? state.offsets.a : 0));
+    refreshUI();
+  });
+  $("showTrueCheck").addEventListener("change", e => { state.showTrue = e.target.checked; refreshUI(); });
+
+  // source & params
+  $("p0Slider").addEventListener("input", e => { state.P0 = parseFloat(e.target.value); refreshUI(); });
+  $("polDegSlider").addEventListener("input", e => { state.polDegree = parseFloat(e.target.value); refreshUI(); });
+  $("laserAxisSlider").addEventListener("input", e => { state.laserAxis = parseFloat(e.target.value); refreshUI(); });
+  $("plateDeltaSelect").addEventListener("change", e => { state.deltaQ = parseFloat(e.target.value); refreshUI(); });
+  $("bgSlider").addEventListener("input", e => { state.bgPower = parseFloat(e.target.value); refreshUI(); });
+
+  // curve controls
+  $("rotateABtn").addEventListener("click", startRotateA);
+  $("pauseAnimBtn").addEventListener("click", ()=>{ state.animPaused = !state.animPaused; syncControls(); });
+  $("showRefAxes").addEventListener("change", e => { state.showRefAxes = e.target.checked; drawEllipseView(); });
+  $("theoryCheck").addEventListener("change", e => { state.theoryCheck = e.target.checked; drawCurve(); });
+  $("sweepFullCheckBtn").addEventListener("click", ()=>{
+    state.flags.sweepDone = true;
+    const ch = computeChain(), ext = sweepExtrema(ch.S_preA);
+    refreshUI();
+    if(state.mode === "quarter") toast(`已扫描 A 一周：Imax = ${ext.imax.toFixed(3)} mW，Imin = ${ext.imin.toFixed(3)} mW（I_min/I_max = ${(ext.imin/Math.max(1e-9,ext.imax)*100).toFixed(2)}%）→ ${sweepPhenomenon(ext).short}。`);
+    else toast(`当前设置下转 P2 一周：Imax = ${ext.imax.toFixed(3)} mW，Imin = ${ext.imin.toFixed(3)} mW。`);
+  });
+
+  // quarter table
+  $("fillPhenomenonBtn").addEventListener("click", ()=>{
+    if(state.qZeroDial === null){ toast("请先完成波片消光定零（θ = 0°），再自动测量填表。"); return; }
+    const savedDialQ = state.dialQ, savedDialA = state.dialA;
+    for(let i=0;i<Q_ANGLES.length;i++){
+      state.dialQ = mod360(state.qZeroDial + Q_ANGLES[i]);
+      const ch = computeChain();
+      const ext = sweepExtrema(ch.S_preA);
+      const ph = sweepPhenomenon(ext);
+      state.qPhenomenon[i] = `${ph.text}（Imax≈${ext.imax.toFixed(2)} mW，Imin≈${ext.imin.toFixed(3)} mW）`;
+    }
+    state.dialQ = savedDialQ; state.dialA = savedDialA;
+    refreshUI();
+    toast("已逐个波片角度计算检偏器 A 转一周的最大/最小光强并填入现象栏。");
+  });
+  $("checkAnswersBtn").addEventListener("click", ()=>{
+    state.qChecked = true;
+    const correct = state.qAnswer.filter((v,i)=>v === Q_REFS[i]).length;
+    const answered = state.qAnswer.filter(v => !!v).length;
+    renderQuarterTable();
+    toast(`偏振性质判断核对：已作答 ${answered}/7，答对 ${correct}/7。具体解析见右列。`);
+  });
+  $("fillAnswersBtn").addEventListener("click", ()=>{
+    state.qAnswer = Q_REFS.slice();
+    state.qChecked = true;
+    renderQuarterTable();
+  });
+  $("exportQuarterBtn").addEventListener("click", ()=>{
+    const rows = [["1/4 波片角度位置 θ","检偏器 A 转动一周观察到的现象","从 1/4 波片出来的光的偏振性质（我的判断）","参考偏振性质"]];
+    Q_ANGLES.forEach((a,i)=>rows.push([a+"°", state.qPhenomenon[i], state.qAnswer[i], Q_REFS[i]]));
+    exportCSV("四分之一波片_偏振性质记录表.csv", rows);
+  });
+
+  window.addEventListener("resize", ()=>{ if(!$("tab-sim").classList.contains("hidden")) refreshUI(); });
+}
+
+function init(){
+  // set nice initial curve zero at max power position for malus
+  const offA = state.useScaleError ? state.offsets.a : 0;
+  state.curveRefDial = mod360(trueAng("p") + offA);
+  state.dialA = mod360(state.curveRefDial + 30);
+  bindEvents();
+  renderMalusTable();
+  renderQuarterTable();
+  refreshUI();
+  requestAnimationFrame(tick);
+}
+document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+<div class="visit-counter" data-visit-counter="changchunhe_polarization" style="text-align:center; color: var(--muted); font-size: 13px; padding: 4px 0 18px;"></div>
+<script src="/assets/js/visit-counter.js"></script>
+</body>
+</html>

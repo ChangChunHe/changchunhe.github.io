@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光的单缝衍射（含多孔板衍射） · 交互式虚拟实验与教程</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg2: #111b2e;
+    --panel: #162238;
+    --panel2: #1c2c47;
+    --border: #2a3d5f;
+    --text: #e6eefc;
+    --muted: #9db1d4;
+    --accent: #4cc3ff;
+    --accent2: #5ef2b8;
+    --warn: #ffc857;
+    --danger: #ff6b7a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #173259 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 14px 24px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11,18,32,0.88);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(10px);
+  }
+  .site-bar { max-width: 1560px; margin: 0 auto 8px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .site-bar a { color: var(--accent); text-decoration: none; }
+  .site-bar a:hover { text-decoration: underline; }
+  .site-bar .sep { color: var(--border); }
+  .header-inner { max-width: 1560px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: 0.5px; font-weight: 700; }
+  .subtitle { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 9px 20px; border-radius: 999px; cursor: pointer; font-size: 14.5px; font-weight: 600;
+    transition: all .18s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active { background: linear-gradient(135deg, #1f78b4, #2aa8a0); color: #fff; border-color: transparent; box-shadow: 0 4px 18px rgba(76,195,255,.25); }
+  main { max-width: 1560px; margin: 0 auto; padding: 16px 20px 40px; }
+  .hidden { display: none !important; }
+
+  .topbar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%; background: #0d1729; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 14px; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; align-items: start; }
+  @media (max-width: 1180px) { .sim-layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 14px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  .card h2, .card h3 { margin: 0 0 10px; font-size: 15.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .card h2 .tag, .card h3 .tag { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .canvas-wrap { background: #070d18; border: 1px solid #1d2d4b; border-radius: 10px; overflow: hidden; position: relative; }
+  canvas { display: block; width: 100%; height: auto; }
+  .pair-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .pair-grid > .card { display: flex; flex-direction: column; }
+  @media (max-width: 820px) { .pair-grid { grid-template-columns: 1fr; } }
+
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+  .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+  .pill { background: #0d1729; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; color: var(--muted); }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .pill.ok { border-color: rgba(94,242,184,.5); color: #9ef5d2; }
+  .pill.warn { border-color: rgba(255,200,87,.5); color: #ffd984; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+  button.btn, .btn-row button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+    transition: background .15s, border-color .15s; user-select: none; touch-action: manipulation;
+  }
+  button.btn:hover, .btn-row button:hover { background: #273d63; border-color: var(--accent); }
+  button.btn:active, .btn-row button:active { transform: translateY(1px); }
+  button.primary { background: linear-gradient(135deg, #1d72b8, #239b92); border-color: transparent; color: #fff; }
+  button.primary:hover { filter: brightness(1.12); background: linear-gradient(135deg, #1d72b8, #239b92); }
+  button.good { background: #1b4d43; border-color: #2f8a78; color: #baf7e4; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .ctrl-group { border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 9px; }
+  .ctrl-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .ctrl-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #cfe2ff; display:flex; justify-content: space-between; align-items:center; }
+  .ctrl-title span.val { color: var(--accent2); font-variant-numeric: tabular-nums; }
+  .check-line { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text); cursor: pointer; user-select: none; margin-top: 6px; }
+  .check-line input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+  .tasks { list-style: none; padding: 0; margin: 8px 0 0; }
+  .tasks li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; font-size: 12.5px; margin-bottom: 4px; background: #101b30; color: var(--muted); border: 1px solid transparent; }
+  .tasks li.done { background: rgba(94,242,184,.08); color: #c8f9e8; border-color: rgba(94,242,184,.28); }
+  .tasks li .box { flex: 0 0 auto; width: 17px; height: 17px; border-radius: 4px; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th, td { padding: 6px 5px; border-bottom: 1px solid #233455; text-align: center; }
+  th { color: var(--muted); font-weight: 600; background: #121d33; }
+  td.num { font-variant-numeric: tabular-nums; }
+  td input { width: 100%; min-width: 90px; background: #0d1729; color: var(--text); border: 1px solid #263a5e; border-radius: 5px; padding: 4px 6px; font-size: 12px; }
+  .table-scroll { overflow-x: auto; }
+
+  .snap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  @media (max-width: 640px) { .snap-grid { grid-template-columns: 1fr; } }
+  .snap-box { background: #0a1322; border: 1px solid #223554; border-radius: 8px; padding: 8px; text-align: center; }
+  .snap-box canvas { border-radius: 6px; margin-top: 4px; background: #070d18; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #1b2d4d; color: #fff; border: 1px solid var(--accent); border-radius: 10px;
+    padding: 11px 20px; font-size: 13.5px; box-shadow: 0 10px 35px rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none; transition: all .22s; z-index: 999; max-width: min(680px, 92vw); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .tut-wrap { max-width: 1120px; margin: 0 auto; }
+  .tut-toc { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 20px; margin-bottom: 18px; }
+  .tut-toc a { color: var(--accent); text-decoration: none; margin-right: 16px; font-size: 13.5px; display: inline-block; padding: 3px 0; }
+  .tut-toc a:hover { text-decoration: underline; }
+  .tut-sec { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; margin-bottom: 18px; scroll-margin-top: 110px; }
+  .tut-sec h2 { font-size: 20px; margin: 0 0 12px; color: #bfe6ff; border-left: 4px solid var(--accent); padding-left: 10px; }
+  .tut-sec h3 { font-size: 16.5px; margin: 18px 0 8px; color: #d9ecff; }
+  .tut-sec p, .tut-sec li { font-size: 14.5px; color: #d7e3f7; }
+  .tut-sec ol, .tut-sec ul { padding-left: 22px; }
+  .tut-sec li { margin-bottom: 6px; }
+  .formula {
+    background: #0c1628; border: 1px solid #244068; border-left: 4px solid var(--accent2);
+    padding: 11px 16px; border-radius: 8px; margin: 12px 0; font-size: 16px; text-align: center; color: #eafff7;
+    overflow-x: auto;
+  }
+  .callout { background: rgba(76,195,255,.08); border: 1px solid rgba(76,195,255,.3); border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 13.5px; color: #d4eeff; }
+  .callout.warn { background: rgba(255,200,87,.08); border-color: rgba(255,200,87,.35); color: #ffe7b3; }
+  .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 12px 0; align-items: start; }
+  .fig-box { background: #0a1322; border: 1px solid #223554; border-radius: 10px; padding: 10px; text-align: center; }
+  .fig-cap { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .kbd { background: #223554; border: 1px solid #3a5582; border-radius: 4px; padding: 0 6px; font-family: monospace; font-size: 12px; color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="site-bar"><a href="/">&larr; About me（Chang-Chun He）</a><span class="sep">|</span><a href="/labs/">大学物理实验演示</a></div>
+  <div class="header-inner">
+    <div>
+      <h1>光的单缝衍射 · 虚拟仿真实验</h1>
+      <div class="subtitle">夫琅禾费单缝衍射 · 双缝 / 圆孔 / 矩形孔（多孔板） · 菲涅尔近场衍射 · 泊松亮斑 ｜ 内置完整实验教程</div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sim" id="tabBtnSim">虚拟实验台</button>
+      <button class="tab-btn" data-tab="tut" id="tabBtnTut">实验原理与操作教程</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="tab-sim">
+  <div class="topbar">
+    <div class="field">
+      <label>多孔板 / 衍射元件</label>
+      <select id="apSelect">
+        <option value="single" selected>单缝（实验重点）</option>
+        <option value="double">双缝（观察干涉条纹受单缝包络调制）</option>
+        <option value="circle">圆孔（多孔板 · 艾里斑）</option>
+        <option value="rect">矩形孔（多孔板）</option>
+        <option value="disk">圆屏遮挡（拓展：泊松亮斑，默认 R=2 mm）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>衍射区制（接收条件）</label>
+      <select id="regimeSelect">
+        <option value="fraunhofer" selected>夫琅禾费衍射（平行光入射 / 远场，本实验默认）</option>
+        <option value="fresnel">菲涅尔衍射（近场有限距离接收，菲涅尔积分）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>激光波长 λ（快捷选择常用激光器）</label>
+      <div class="btn-row" style="margin-top:2px">
+        <button class="btn wl-preset" data-wl="650">红光 650</button>
+        <button class="btn wl-preset" data-wl="532">绿光 532</button>
+        <button class="btn wl-preset" data-wl="450">蓝光 450</button>
+        <button class="btn wl-preset" data-wl="632.8">He-Ne 632.8</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>屏面观察范围（半宽，固定标尺便于比较）</label>
+      <select id="spanSelect">
+        <option value="2">±2 mm（放大看泊松亮斑）</option>
+        <option value="3">±3 mm</option>
+        <option value="5">±5 mm</option>
+        <option value="8">±8 mm</option>
+        <option value="12">±12 mm</option>
+        <option value="15">±15 mm</option>
+        <option value="25">±25 mm（单缝默认）</option>
+        <option value="40">±40 mm（看更多级次）</option>
+        <option value="80">±80 mm（大衍射角 / 大距离）</option>
+      </select>
+      <div class="btn-row"><button class="btn" id="autoSpanBtn" style="flex:1">自动适配当前条纹间距</button></div>
+    </div>
+  </div>
+
+  <div class="sim-layout">
+    <div>
+      <div class="pair-grid">
+        <div class="card">
+          <h2>实验光路示意图（俯视图） <span class="tag" id="regimeTag">夫琅禾费区</span></h2>
+          <div class="canvas-wrap"><canvas id="opticsCanvas" width="900" height="370"></canvas></div>
+          <div class="status-bar" id="opticsPills"></div>
+          <div class="hint">激光器出射光近似平行光，垂直入射衍射孔（缝）。图中标出第一级暗纹方向（±θ₁）及衍射光锥；屏幕上的标尺刻度为实际毫米坐标 x。</div>
+        </div>
+
+        <div class="card">
+          <h2>观察屏衍射图样 <span class="tag">正面对屏幕看</span></h2>
+          <div class="canvas-wrap"><canvas id="screenCanvas" width="440" height="440"></canvas></div>
+          <div class="status-bar" id="screenPills"></div>
+          <div class="hint">拖动鼠标在图样上移动可定位光标 x，右侧读数显示该位置相对光强；单击固定光标位置。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>屏上光强分布曲线 I / I₀</span>
+          <span class="tag" id="curveTag"></span>
+        </h2>
+        <div class="canvas-wrap"><canvas id="curveCanvas" width="900" height="320"></canvas></div>
+        <div class="status-bar" id="cursorPills"></div>
+        <div class="btn-row">
+          <label class="check-line" style="margin-top:0"><input type="checkbox" id="logCheck"> 对数纵坐标（便于看清弱的次级大）</label>
+          <label class="check-line" style="margin-top:0"><input type="checkbox" id="markMinCheck" checked> 标出理论第一级极小位置</label>
+          <button class="btn" id="snapABtn">保存当前图样 → 快照 A</button>
+          <button class="btn" id="snapBBtn">保存当前图样 → 快照 B</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>图样对比快照 <span class="tag">用于记录「距离 l 增大 / 缝宽变化」时的图样变化</span></h2>
+        <div class="snap-grid">
+          <div class="snap-box">
+            <div style="font-size:12.5px;color:#cfe2ff" id="snapALabel">快照 A（尚未保存）</div>
+            <canvas id="snapACanvas" width="380" height="220"></canvas>
+          </div>
+          <div class="snap-box">
+            <div style="font-size:12.5px;color:#cfe2ff" id="snapBLabel">快照 B（尚未保存）</div>
+            <canvas id="snapBCanvas" width="380" height="220"></canvas>
+          </div>
+        </div>
+        <div class="hint">用法示例：先把 L = 1.0 m 的单缝图样存入快照 A，再把 L 增大到 2.0 m 存入快照 B，对比两张图的条纹间距变化。</div>
+      </div>
+
+      <div class="card">
+        <h2>定量测量记录表（拓展：测第一级暗纹位置求缝宽 a 或波长 λ） <span class="tag">可导出 CSV</span></h2>
+        <div class="hint" style="margin-top:0">将游标 L、游标 R 移到第 1 级暗纹位置（可单击曲线图移动当前激活游标，或用右侧微调按钮），再点击「记录当前双游标读数」。</div>
+        <div class="btn-row">
+          <button class="btn primary" id="recordQuantBtn">记录当前双游标读数</button>
+          <button class="btn" id="aimMinBtn">自动把游标对准 ±1 级极小</button>
+          <button class="btn" id="exportQuantBtn">导出定量表 CSV</button>
+          <button class="btn" id="clearQuantBtn">清空定量表</button>
+          <label class="check-line" style="margin-top:0"><input type="checkbox" id="cursorActiveR" checked> 单击曲线移动游标 R（取消勾选则移动游标 L）</label>
+        </div>
+        <div class="table-scroll" style="max-height:260px;overflow-y:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>元件</th><th>缝宽/孔径<br>(mm)</th><th>λ<br>(nm)</th><th>距离 L<br>(m)</th>
+                <th>x₋₁ 读数<br>(mm)</th><th>x₊₁ 读数<br>(mm)</th><th>Δx₀ = x₊₁−x₋₁<br>(mm)</th>
+                <th>理论 Δx₀<br>(mm)</th><th>相对偏差</th><th>推算缝宽 a<br>(mm)</th>
+              </tr>
+            </thead>
+            <tbody id="quantTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>课堂实验报告记录表（对应课件定性观察内容） <span class="tag">可编辑并导出</span></h2>
+        <p class="hint" style="margin-top:0"><strong>表 1（单缝衍射，对应课件记录表）：</strong>记录光路示意图特征、衍射图样，以及距离 l 增大时衍射图样的变化。可先自己填写，再点「填入参考描述」核对。</p>
+        <div class="table-scroll">
+          <table id="qualTable1">
+            <thead>
+              <tr><th style="width:16%">观察项目</th><th style="width:42%">现象描述（自己填写）</th><th style="width:42%">参考描述</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>光路示意图<br>（激光 → 单缝 → 屏）</td>
+                <td><input id="q1a" data-qkey="q1a" placeholder="画出/描述元件顺序、距离标注"></td>
+                <td style="text-align:left;color:#9db1d4">半导体激光器 → 单缝（缝宽 a）→ 光屏，间距 l（L）；激光近似平行光，垂直入射单缝。</td>
+              </tr>
+              <tr>
+                <td>衍射图样<br>（l 适中时）</td>
+                <td><input id="q1b" data-qkey="q1b" placeholder="条纹形状、宽窄、亮度分布"></td>
+                <td style="text-align:left;color:#9db1d4">明暗相间、对称分布的直线条纹；中央亮纹最宽最亮，宽度约为两侧明纹的 2 倍，级次越高越暗。</td>
+              </tr>
+              <tr>
+                <td>距离 l 增大<br>时的变化</td>
+                <td><input id="q1c" data-qkey="q1c" placeholder="l 增大后条纹间距、宽度如何变化"></td>
+                <td style="text-align:left;color:#9db1d4">l 增大，条纹间距和条纹宽度都变大（Δx ∝ l），条纹被“拉开”，中央亮纹亮度相对更集中分散，可见级次范围变大但单位宽度能量密度降低。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="hint" style="margin-top:14px"><strong>表 2（其他夫琅禾费衍射，多孔板，对应课件 slide 11）：</strong>切换上方元件观察后记录。点击行内按钮可直接切换装置并跳到对应元件。</p>
+        <div class="table-scroll">
+          <table id="qualTable2">
+            <thead>
+              <tr><th style="width:12%">元件</th><th style="width:36%">我的图样记录</th><th style="width:40%">参考描述</th><th style="width:12%">操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>单缝</td>
+                <td><input data-qkey="m_single" id="m_single" placeholder="记录单缝图样"></td>
+                <td style="text-align:left;color:#9db1d4">沿缝宽方向展开的明暗直条纹，中央亮纹宽度是两侧的两倍。</td>
+                <td><button class="btn load-ap" data-ap="single">观察</button></td>
+              </tr>
+              <tr>
+                <td>双缝</td>
+                <td><input data-qkey="m_double" id="m_double" placeholder="记录双缝图样"></td>
+                <td style="text-align:left;color:#9db1d4">等间距细亮条纹（干涉条纹），亮度包络与单缝衍射包络相同；满足 d/a 整数比的位置出现缺级。</td>
+                <td><button class="btn load-ap" data-ap="double">观察</button></td>
+              </tr>
+              <tr>
+                <td>圆孔</td>
+                <td><input data-qkey="m_circle" id="m_circle" placeholder="记录圆孔图样"></td>
+                <td style="text-align:left;color:#9db1d4">中心为圆形亮斑（艾里斑），周围环绕明暗相间的同心圆环，中央亮斑约占绝大部分能量。</td>
+                <td><button class="btn load-ap" data-ap="circle">观察</button></td>
+              </tr>
+              <tr>
+                <td>矩形孔</td>
+                <td><input data-qkey="m_rect" id="m_rect" placeholder="记录矩形孔图样"></td>
+                <td style="text-align:left;color:#9db1d4">十字形分布的二维衍射斑点阵列，沿窄边方向展开更宽（短边方向衍射更明显）。</td>
+                <td><button class="btn load-ap" data-ap="rect">观察</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="fillRefBtn">填入参考描述（方便对照学习）</button>
+          <button class="btn" id="exportQualBtn">导出课堂记录表 CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div>
+      <div class="card">
+        <h2>参数调节</h2>
+        <div class="ctrl-group">
+          <div class="ctrl-title">波长 λ <span class="val" id="lambdaVal">650 nm</span></div>
+          <input type="range" id="lambdaSlider" min="400" max="680" step="1" value="650">
+          <div class="hint" id="laserColorHint">红光半导体激光器（典型 650 nm）</div>
+        </div>
+
+        <div class="ctrl-group" id="aGroup">
+          <div class="ctrl-title"><span id="aLabel">单缝宽度 a</span> <span class="val" id="aVal">0.200 mm</span></div>
+          <input type="range" id="aSlider" min="0.05" max="0.60" step="0.005" value="0.20">
+        </div>
+
+        <div class="ctrl-group hidden" id="dGroup">
+          <div class="ctrl-title">双缝中心间距 d <span class="val" id="dVal">0.400 mm</span></div>
+          <input type="range" id="dSlider" min="0.15" max="1.20" step="0.01" value="0.40">
+          <div class="btn-row">
+            <button class="btn da-preset" data-ratio="2">d/a = 2</button>
+            <button class="btn da-preset" data-ratio="3">d/a = 3</button>
+            <button class="btn da-preset" data-ratio="5">d/a = 5（典型缺级）</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group hidden" id="bGroup">
+          <div class="ctrl-title">矩形孔高度 b <span class="val" id="bVal">0.350 mm</span></div>
+          <input type="range" id="bSlider" min="0.05" max="0.80" step="0.005" value="0.35">
+        </div>
+
+        <div class="ctrl-group hidden" id="rGroup">
+          <div class="ctrl-title">圆屏半径 R <span class="val" id="rVal">2.00 mm</span></div>
+          <input type="range" id="rSlider" min="0.3" max="4.0" step="0.05" value="2.0">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">缝（孔）与屏之间距离 l（L） <span class="val" id="lVal">1.50 m</span></div>
+          <input type="range" id="lSlider" min="0.05" max="5.0" step="0.05" value="1.5">
+          <div class="btn-row">
+            <button class="btn l-step" data-d="-0.5">l − 0.5 m</button>
+            <button class="btn l-step" data-d="0.5">l + 0.5 m</button>
+            <button class="btn l-set" data-l="0.3">近场 0.3 m</button>
+            <button class="btn l-set" data-l="1.5">1.5 m</button>
+          </div>
+          <div class="status-bar">
+            <span class="pill" id="fresnelPill">菲涅尔数 N<sub>F</sub> = a²/(λl) = —</span>
+          </div>
+          <div class="hint">判据：N<sub>F</sub> ≪ 1（一般小于约 0.1～0.3）为夫琅禾费衍射区；N<sub>F</sub> ≳ 1 时近场效应显著。激光平行光近似对应夫琅禾费模型。</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">双游标位置微调（读数用）</div>
+          <div class="hint" style="margin-top:2px">游标 L（左）：<strong id="curLText">—</strong> mm　游标 R（右）：<strong id="curRText">—</strong> mm</div>
+          <input type="range" id="curLSlider" min="-40" max="40" step="0.05" value="-4.875">
+          <div class="btn-row tight-btns" style="flex-wrap:nowrap">
+            <button class="btn cur-btn" data-which="L" data-d="-1">L −1</button>
+            <button class="btn cur-btn" data-which="L" data-d="-0.1">−0.1</button>
+            <button class="btn cur-btn" data-which="L" data-d="-0.01">−0.01</button>
+            <button class="btn cur-btn" data-which="L" data-d="0.01">+0.01</button>
+            <button class="btn cur-btn" data-which="L" data-d="0.1">+0.1</button>
+            <button class="btn cur-btn" data-which="L" data-d="1">+1</button>
+          </div>
+          <input type="range" id="curRSlider" min="-40" max="40" step="0.05" value="4.875" style="margin-top:6px">
+          <div class="btn-row tight-btns" style="flex-wrap:nowrap">
+            <button class="btn cur-btn" data-which="R" data-d="-1">R −1</button>
+            <button class="btn cur-btn" data-which="R" data-d="-0.1">−0.1</button>
+            <button class="btn cur-btn" data-which="R" data-d="-0.01">−0.01</button>
+            <button class="btn cur-btn" data-which="R" data-d="0.01">+0.01</button>
+            <button class="btn cur-btn" data-which="R" data-d="0.1">+0.1</button>
+            <button class="btn cur-btn" data-which="R" data-d="1">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>探究任务（自动打勾）</h2>
+        <ul class="tasks" id="taskList">
+          <li data-task="single"><span class="box"></span><span>观察单缝夫琅禾费衍射图样（中央亮纹最宽最亮）</span></li>
+          <li data-task="a"><span class="box"></span><span>改变缝宽 a：验证「缝宽越小，条纹间距越大」</span></li>
+          <li data-task="lambda"><span class="box"></span><span>改变波长 λ：比较红光与蓝光的条纹间距</span></li>
+          <li data-task="L"><span class="box"></span><span>改变距离 l：观察 l 增大时衍射图样被拉开</span></li>
+          <li data-task="double"><span class="box"></span><span>观察双缝干涉条纹与单缝包络调制（找缺级）</span></li>
+          <li data-task="multi"><span class="box"></span><span>观察圆孔（艾里斑）或矩形孔的衍射图样</span></li>
+          <li data-task="poisson"><span class="box"></span><span>观察圆屏阴影中心的泊松亮斑（选菲涅尔区）</span></li>
+        </ul>
+        <div class="hint" style="margin-top:10px">
+          <strong>安全提醒：</strong>真实实验中严禁直视激光束或镜面反射光，激光器开启后不要将光束指向人；观察时适当调暗环境光。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TUTORIAL TAB ==================== -->
+<section id="tab-tut" class="hidden">
+<div class="tut-wrap">
+  <div class="tut-toc">
+    <strong style="margin-right:14px">目录：</strong>
+    <a href="#t1">1. 实验目的与仪器</a>
+    <a href="#t2">2. 衍射原理与光强公式</a>
+    <a href="#t3">3. 四种典型衍射图样</a>
+    <a href="#t4">4. 泊松亮斑</a>
+    <a href="#t5">5. 实验操作步骤</a>
+    <a href="#t6">6. 数据处理与思考题</a>
+  </div>
+
+  <div class="tut-sec" id="t1">
+    <h2>1. 实验目的与仪器</h2>
+    <p><strong>实验目的（依据课程课件）：</strong></p>
+    <ul>
+      <li>理解光的衍射的物理原理；</li>
+      <li>观察<strong>单缝、双缝、圆孔、矩形孔</strong>的夫琅禾费衍射现象；</li>
+      <li>总结光的衍射现象的规律（缝宽、波长、缝屏距离对条纹的影响）。</li>
+    </ul>
+    <p>「衍射」是指光绕过障碍物偏离直线传播而进入几何阴影，并在屏幕上出现<strong>光强不均匀分布</strong>的现象。按障碍物到光源、观察屏的距离可分为两类：</p>
+    <div class="fig-grid">
+      <div class="fig-box">
+        <svg viewBox="0 0 460 210" width="100%">
+          <text x="150" y="22" fill="#5ef2b8" font-size="13" text-anchor="middle">夫琅禾费衍射（远场）</text>
+          <rect x="18" y="95" width="50" height="20" rx="4" fill="#28436e" stroke="#6ea8ff"/>
+          <text x="10" y="90" fill="#e6eefc" font-size="12">S 光源</text>
+          <ellipse cx="125" cy="105" rx="7" ry="48" fill="#2e7fb8" stroke="#8be0ff"/>
+          <text x="104" y="52" fill="#9db1d4" font-size="11">凸透镜</text>
+          <rect x="205" y="52" width="8" height="40" fill="#55688a"/>
+          <rect x="205" y="118" width="8" height="40" fill="#55688a"/>
+          <text x="194" y="44" fill="#9db1d4" font-size="12">缝</text>
+          <ellipse cx="295" cy="105" rx="7" ry="48" fill="#2e7fb8" stroke="#8be0ff"/>
+          <text x="276" y="52" fill="#9db1d4" font-size="11">凸透镜</text>
+          <rect x="425" y="35" width="7" height="140" fill="#4c5f84"/>
+          <text x="410" y="28" fill="#e6eefc" font-size="12">P 屏</text>
+          <line x1="68" y1="105" x2="118" y2="105" stroke="#ff6b7a" stroke-width="2"/>
+          <line x1="132" y1="75" x2="205" y2="85" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="132" y1="135" x2="205" y2="125" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="213" y1="88" x2="288" y2="98" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="213" y1="122" x2="288" y2="112" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="302" y1="80" x2="425" y2="70" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="302" y1="105" x2="425" y2="105" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="302" y1="130" x2="425" y2="140" stroke="#ff6b7a" stroke-width="1.5"/>
+          <text x="230" y="190" fill="#9db1d4" font-size="11">光源与屏到缝均可视为无穷远（用透镜实现）</text>
+        </svg>
+        <div class="fig-cap">夫琅禾费衍射：入射光与衍射光均为平行光（本实验用激光近似平行光，远处直接接收）</div>
+      </div>
+      <div class="fig-box">
+        <svg viewBox="0 0 460 210" width="100%">
+          <text x="150" y="22" fill="#ffc857" font-size="13" text-anchor="middle">菲涅尔衍射（近场）</text>
+          <circle cx="60" cy="105" r="7" fill="#ffc857"/>
+          <text x="35" y="88" fill="#e6eefc" font-size="12">S 点光源</text>
+          <rect x="200" y="45" width="10" height="46" fill="#55688a"/>
+          <rect x="200" y="119" width="10" height="46" fill="#55688a"/>
+          <text x="192" y="36" fill="#9db1d4" font-size="12">缝</text>
+          <rect x="395" y="35" width="7" height="140" fill="#4c5f84"/>
+          <text x="380" y="28" fill="#e6eefc" font-size="12">屏</text>
+          <line x1="67" y1="105" x2="200" y2="95" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="67" y1="105" x2="200" y2="115" stroke="#ff6b7a" stroke-width="1.5"/>
+          <line x1="210" y1="95" x2="395" y2="62" stroke="#ff6b7a" stroke-width="1.3"/>
+          <line x1="210" y1="95" x2="395" y2="115" stroke="#ff6b7a" stroke-width="1.3"/>
+          <line x1="210" y1="115" x2="395" y2="95" stroke="#ff6b7a" stroke-width="1.3"/>
+          <line x1="210" y1="115" x2="395" y2="150" stroke="#ff6b7a" stroke-width="1.3"/>
+          <text x="240" y="190" fill="#9db1d4" font-size="11">光源或屏到障碍物距离为有限值（发散球面波）</text>
+        </svg>
+        <div class="fig-cap">菲涅尔衍射：光源或观察屏距缝不是无穷远（切换页面上方「衍射区制」可对比）</div>
+      </div>
+    </div>
+    <div class="callout"><strong>为什么本实验用激光器？</strong> 课件特别注明：「激光器发出的光可看成是平行光」。激光方向性好、亮度高、单色性好，直接垂直照射单缝后，在较远的观察屏（通常 1～2 m）上就能看到清晰的夫琅禾费衍射条纹，无需额外的凸透镜。常用半导体激光器波长为 650 nm（红光）或 532 nm（绿光），He-Ne 激光器为 632.8 nm。</div>
+    <p><strong>实验器材：</strong>激光器、单缝及多孔板（含单缝、双缝、圆孔、矩形孔等）、光具座（带刻度导轨）、观察屏（白屏或坐标屏）、米尺。</p>
+  </div>
+
+  <div class="tut-sec" id="t2">
+    <h2>2. 衍射原理与光强公式</h2>
+    <h3>2.1 单缝夫琅禾费衍射的半波带法与光强公式</h3>
+    <div class="fig-grid">
+      <div class="fig-box">
+        <svg viewBox="0 0 420 280" width="100%">
+          <rect x="115" y="20" width="10" height="95" fill="#55688a"/>
+          <rect x="115" y="165" width="10" height="95" fill="#55688a"/>
+          <line x1="120" y1="115" x2="120" y2="165" stroke="#5ef2b8" stroke-width="2"/>
+          <text x="82" y="143" fill="#5ef2b8" font-size="14">缝宽 a</text>
+          <line x1="125" y1="140" x2="360" y2="140" stroke="#9db1d4" stroke-dasharray="5 4" stroke-width="1.2"/>
+          <line x1="120" y1="115" x2="360" y2="222" stroke="#ff8a70" stroke-width="2"/>
+          <line x1="120" y1="165" x2="360" y2="222" stroke="#ff8a70" stroke-width="2"/>
+          <line x1="115" y1="170" x2="184" y2="162" stroke="#4cc3ff" stroke-width="1.5"/>
+          <text x="132" y="196" fill="#4cc3ff" font-size="12">a sin φ</text>
+          <line x1="120" y1="140" x2="360" y2="222" stroke="#ffd166" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <path d="M 255 140 A 130 130 0 0 1 253 147" fill="none" stroke="#ffd166" stroke-width="1.5"/>
+          <text x="265" y="132" fill="#ffd166" font-size="14">φ</text>
+          <rect x="368" y="20" width="8" height="240" fill="#4c5f84"/>
+          <text x="382" y="235" fill="#e6eefc" font-size="13">屏 P</text>
+          <text x="345" y="248" fill="#ff8a70" font-size="12">暗点（奇偶波带相消）</text>
+          <text x="15" y="266" fill="#9db1d4" font-size="11">将缝处波阵面分成宽度为 λ/2（光程差）的半波带，相邻两带在 P 点相位相反、相互抵消</text>
+        </svg>
+        <div class="fig-cap">半波带法：边缘光线光程差 δ = a sin φ</div>
+      </div>
+      <div>
+        <p>设衍射角为 φ，单缝上下边缘两条光线的光程差为 <strong>δ = a sin φ</strong>。用半波带法分析：若缝可分成偶数个半波带（即 δ = kλ，k 为非零整数），相邻波带两两相消，屏上为<strong>暗纹</strong>；若为奇数个半波带，剩最后一个半波带未被抵消，对应近似<strong>明纹（次级大）</strong>。</p>
+        <div class="formula">
+          暗纹条件：a sin φ = ±kλ　（k = 1, 2, 3, …）<br>
+          中央明纹：−λ &lt; a sin φ &lt; λ（即 k = 0）
+        </div>
+        <p>用振幅积分严格计算，单缝夫琅禾费衍射的光强分布为<strong> sinc² 函数</strong>：</p>
+        <div class="formula" style="font-size:18px;color:#fff;border-left-color:#ffc857">
+          I = I₀ (sin u / u)² ，　其中 u = π a sin φ / λ
+        </div>
+        <p>当 a → 0 或 λ → ∞ 时 u → 0，sin u/u → 1，光不按衍射散开（几何光学极限）；缝越窄或波长越长，条纹铺得越开。</p>
+      </div>
+    </div>
+
+    <h3>2.2 条纹宽度与间距（小角度 sin φ ≈ tan φ ≈ x/L）</h3>
+    <div class="formula">
+      第一级暗纹位置（到中心距离）：x₁ ≈ λL / a ；　第 k 级暗纹：xₖ ≈ k λL / a<br>
+      中央明纹宽度：Δx₀ = 2x₁ ≈ 2λL / a ；　两侧各级明纹宽度：Δx ≈ λL / a
+    </div>
+    <ul>
+      <li><strong>中央明纹宽度是其他明纹的两倍</strong>：因为中央明纹夹在 k = −1 与 k = +1 两条暗纹之间（跨 2 个间隔），其余明纹只跨 1 个暗纹间隔。</li>
+      <li><strong>亮度逐级递减</strong>：第 k 级明纹只是 2k+1 个半波带中剩下的一个波带的光强（能量占比快速下降），理论次级大相对 I₀ 依次约为 0.047、0.017、0.0083……（第 1 级次级大约只有中央光强的 4.7%）。这就是曲线上「对数纵坐标」能帮你看到更多弱条纹的原因。</li>
+      <li><strong>三条核心规律（对应课件）：</strong>① 缝宽 a 越小 → 条纹间距越大，衍射越明显；② 波长 λ 越大 → 条纹间距越大；③ 缝与屏距离 L 越大 → 条纹间距越大。</li>
+    </ul>
+  </div>
+
+  <div class="tut-sec" id="t3">
+    <h2>3. 四种典型衍射图样对比（多孔板观察）</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>元件</th><th>光强公式（夫琅禾费）</th><th>图样特征</th><th>关键参数关系</th></tr></thead>
+        <tbody style="font-size:13px">
+          <tr>
+            <td>单缝（宽 a）</td>
+            <td style="text-align:left">I = I₀ (sin u/u)²，u = πa sinφ/λ</td>
+            <td style="text-align:left">垂直于缝宽方向展开的明暗条纹</td>
+            <td style="text-align:left">中央半宽 x₁ = λL/a</td>
+          </tr>
+          <tr>
+            <td>双缝（宽 a、中心距 d）</td>
+            <td style="text-align:left">I = I₀ (sin u/u)² cos²v，v = πd sinφ/λ</td>
+            <td style="text-align:left">细密的等间距干涉条纹，外面套着单缝衍射的亮度包络</td>
+            <td style="text-align:left">干涉条纹间距 Δx = λL/d；当 d/a = m 为整数时，第 m, 2m… 级干涉主极大恰落在单缝暗纹处而消失，称为<strong>缺级</strong>（如 d/a = 5 时第 ±5、±10 级缺级）</td>
+          </tr>
+          <tr>
+            <td>圆孔（直径 D）</td>
+            <td style="text-align:left">I = I₀ [2J₁(x)/x]²，x = πD sinφ/λ</td>
+            <td style="text-align:left">艾里斑（Airy disk）：中心圆亮斑 + 同心明暗环</td>
+            <td style="text-align:left">第一暗环半径 r₁ = 1.22 λL / D（对应角度 1.22λ/D，即望远镜/显微镜<strong>瑞利判据</strong>的来源）；中央亮斑集中约 84% 能量</td>
+          </tr>
+          <tr>
+            <td>矩形孔（宽 a × 高 b）</td>
+            <td style="text-align:left">I = I₀ (sin u/u)² (sin w/w)²，w = πb sinφ_y/λ</td>
+            <td style="text-align:left">二维正交阵列衍射斑点，呈十字交叉亮带</td>
+            <td style="text-align:left">水平方向半宽 x₁ = λL/a，竖直方向半宽 y₁ = λL/b；<strong>哪边窄，哪个方向条纹就铺得宽</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tut-sec" id="t4">
+    <h2>4. 拓展：圆屏衍射与泊松亮斑</h2>
+    <p>用一个不透明的小圆片（圆屏）挡住平行光，按几何光学直觉，几何阴影正中心应当是暗的。然而菲涅尔在提出衍射理论后，泊松用数学推导“反驳”说：按这个理论，圆片阴影的<strong>正中心应该出现一个亮点</strong>！后来实验真的在阴影中心观察到了亮斑，泊松原本想否定波动说，结果反而成了光的波动性的有力证据——这就是物理学史上著名的<strong>泊松亮斑</strong>（PPT 中的趣味典故）。</p>
+    <ul>
+      <li><strong>产生条件</strong>：观察屏处于圆屏的<strong>菲涅尔衍射区</strong>（近场），屏后远处正对圆屏几何中心的位置出现明亮小点，周围伴随圆环。切换上方「圆屏遮挡」时页面会自动使用菲涅尔模型。</li>
+      <li><strong>巴比涅原理（Babinet's principle）</strong>：同一入射光下，互补屏（透光孔与等大遮光片）产生的衍射复振幅满足 U<sub>孔</sub> + U<sub>挡</sub> = U<sub>无遮挡</sub>。因此在圆孔透射场强极低的几何阴影中心附近，圆屏衍射场与圆孔场互补叠加，恢复出接近无遮挡时的强度——轴上强度恰好等于无遮挡强度！</li>
+      <li>圆屏模式默认 R = 2 mm、L = 3 m（屏面范围 ±2 mm 便于看清细小亮斑）；你也可以在 1～5 m 之间改变 L 或调节 R，可在观察屏中心看到明亮的泊松亮斑，同时观察轴外环纹的变化。</li>
+    </ul>
+  </div>
+
+  <div class="tut-sec" id="t5">
+    <h2>5. 实验操作步骤（对照课堂光路操作）</h2>
+    <h3>5.1 定性观察单缝衍射（课件实验内容 1）</h3>
+    <ol>
+      <li><strong>布置光路并调等高共轴：</strong>在光具座上依次放置激光器、单缝、观察屏。打开激光器，调节激光束与导轨平行、垂直入射单缝，使透射后的光斑落在屏中央。</li>
+      <li><strong>放置合适距离 l：</strong>将观察屏放在距单缝约 1～1.5 m 处（L 越大条纹越宽，但太暗时不宜太远）。</li>
+      <li><strong>观察并记录：</strong>观察屏上的条纹形状、对称性、中央明纹与两侧明纹宽度比例、亮度衰减；画出光路示意图并描述图样，填入页面上方「表 1」。</li>
+      <li><strong>改变距离 l：</strong>将屏逐渐移远（如 1.0 m → 1.5 m → 2.0 m），用快照 A / B 功能对比，记录「距离 l 增大，衍射图样如何变化」。再改变缝宽 a 和波长 λ，验证另外两条规律。</li>
+      <li><strong>切换衍射区制体验（选做）：</strong>将衍射区制切换为「菲涅尔衍射」，把 l 调小（如 0.05～0.3 m），可以看到近场菲涅尔单缝图样：明暗条纹不再简单对称，中央位置强度随距离周期振荡。增大 l 后又逐渐过渡为对称的夫琅禾费图样，体会两者的过渡。</li>
+    </ol>
+    <h3>5.2 观察双缝、圆孔、矩形孔衍射（课件实验内容 2）</h3>
+    <ol>
+      <li>将单缝换成<strong>多孔板</strong>，依次转到双缝、圆孔、矩形孔（页面上方「多孔板 / 衍射元件」下拉框对应切换）。</li>
+      <li>保持激光近似平行光垂直入射、屏距离 L 适中，分别记录四种图样的形状、对称性和条纹分布特点（页面「表 2」）。</li>
+      <li>在双缝模式下改变 d/a，寻找缺级位置（缺级级次 k = ±m·d/a 整数倍）。</li>
+    </ol>
+    <h3>5.3 定量测量（选做加分：由衍射条纹测缝宽或激光波长）</h3>
+    <ol>
+      <li>用「自动把游标对准 ±1 级极小」或手动把游标 L、R 对准第 1 级暗纹中心（最暗处），记录读数 x₋₁、x₊₁。</li>
+      <li>中央明纹宽度 Δx₀ = x₊₁ − x₋₁，由 Δx₀ ≈ 2λL/a 计算：
+        测缝宽 <strong>a = 2λL / Δx₀</strong>；已知缝宽时测波长 <strong>λ = a Δx₀ / (2L)</strong>。
+      </li>
+      <li>多次改变 L 或 λ 重复测量，填入页面定量测量表并导出 CSV。</li>
+    </ol>
+  </div>
+
+  <div class="tut-sec" id="t6">
+    <h2>6. 数据处理、误差来源与思考题</h2>
+    <h3>6.1 误差来源</h3>
+    <ul>
+      <li><strong>远场条件是否满足</strong>：夫琅禾费公式要求 N<sub>F</sub> = a²/(λL) ≪ 1。缝越宽或屏越近，越偏离理想夫琅禾费条件，暗纹位置与理论值出现偏差。</li>
+      <li><strong>入射非严格垂直 / 非严格平行</strong>：斜入射会使两侧条纹不对称（等效相位倾斜）；光束自身发散角过大也会使条纹展宽变形。</li>
+      <li><strong>暗纹中心判读</strong>：弱光下人眼对暗中心位置判断不准，可配合对数坐标曲线或移动坐标尺多次读数取平均。</li>
+      <li><strong>环境杂散光</strong>：教室灯光过亮会淹没亮度较低的次级大条纹。</li>
+    </ul>
+    <h3>6.2 思考题（含课件课堂提问与课后加分思考题方向）</h3>
+    <ul>
+      <li><strong>问：单缝宽度变小时，衍射条纹宽度如何变化？为什么？</strong><br>答：条纹间距与宽度变大，衍射更明显（x₁ = λL/a，与 a 成反比）。物理上缝限制波前的横向空间范围 Δx ~ a，横向空间频率（动量）展宽 Δk_x 随之增大，即光被限制得越窄，向各个方向偏折得越厉害。</li>
+      <li><strong>问：入射波长 λ 变化，衍射条纹如何变化？</strong><br>答：λ 越大条纹间距越大；λ 越小条纹越密。若用白光照射单缝，中央明纹仍为白色（各色光都在中央重合），两侧条纹因色散呈现内紫外红的彩色光谱。</li>
+      <li><strong>问：缝与屏之间距离 L 变化时如何变化？</strong><br>答：在夫琅禾费区内，L 越大条纹间距（宽度）越大，满足 Δx ∝ L；但条纹总能量不变，屏单位面积上的光强（亮度）降低。</li>
+      <li><strong>问：为什么中央明纹宽度是其他明纹的两倍，而且越往外越暗？</strong><br>答：中央明纹位于 ±1 级暗纹之间（宽度 2λL/a），两侧相邻暗纹间距为 λL/a。亮度方面，中央明纹对应 1 个完整大波带（宽度 a）的相干叠加，而第 k 级明纹只剩 2k+1 个半波带中未被抵消的 1 个窄带，且随 k 增大相邻半波带面积虽有投影倾斜修正但能量占比按 1/((k+1/2)π)² 迅速衰减。</li>
+      <li><strong>问：圆孔直径 D 逐渐减小时，艾里斑怎样变化？</strong><br>答：艾里斑半径 r₁ = 1.22λL/D 增大，与单缝规律一致——限制越小，衍射越弥散。透镜孔径越大（D 大），衍射艾里斑越小，成像分辨率越高。</li>
+    </ul>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn primary" id="goSimBtn">返回虚拟实验台动手操作</button>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<div id="toast"></div>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const DEG = Math.PI / 180;
+
+const AP_NAMES = { single: "单缝", double: "双缝", circle: "圆孔", rect: "矩形孔", disk: "圆屏" };
+
+const state = {
+  ap: "single",
+  regime: "fraunhofer",
+  lambda: 650,
+  L: 1.5,
+  span: 25,
+  logScale: false,
+  markMin: true,
+  params: {
+    single: { a: 0.20 },
+    double: { a: 0.08, d: 0.40 },
+    circle: { D: 0.50 },
+    rect: { a: 0.20, b: 0.35 },
+    disk: { R: 2.00 }
+  },
+  curL: -4.875,
+  curR: 4.875,
+  activeR: true,
+  hoverX: null,
+  quantRows: [],
+  snaps: { A: null, B: null },
+  wlRedSeen: false,
+  wlBlueSeen: false,
+  initLForTask: 1.5,
+  tasks: { single: false, a: false, lambda: false, L: false, double: false, multi: false, poisson: false }
+};
+
+const DEFAULT_SPAN = { single: 25, double: 40, circle: 12, rect: 25, disk: 2 };
+
+function setupHiDPI(canvas){
+  if(!canvas.dataset.lw){
+    canvas.dataset.lw = canvas.getAttribute("width");
+    canvas.dataset.lh = canvas.getAttribute("height");
+    canvas.style.aspectRatio = canvas.dataset.lw + " / " + canvas.dataset.lh;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const lw = parseFloat(canvas.dataset.lw), lh = parseFloat(canvas.dataset.lh);
+  const bw = Math.round(lw * dpr), bh = Math.round(lh * dpr);
+  if(canvas.width !== bw || canvas.height !== bh){ canvas.width = bw; canvas.height = bh; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, width=2, head=9){
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2800);
+}
+
+// ---------------- Special functions & color ----------------
+function besselJ0(x){
+  x = Math.abs(x);
+  if(x < 8){
+    const y = x*x;
+    const a1 = 57568490574.0 + y*(-13362590354.0 + y*(651619640.7 + y*(-11214424.18 + y*(77392.33017 + y*(-184.9052456)))));
+    const a2 = 57568490411.0 + y*(1029532985.0 + y*(9494680.718 + y*(59272.64853 + y*(267.8532712 + y))));
+    return a1 / a2;
+  }
+  const z = 8 / x, y = z*z, xx = x - 0.785398164;
+  const a1 = 1 + y*(-0.1098628627e-2 + y*(0.2734510407e-4 + y*(-0.2073370639e-5 + y*0.2093887211e-6)));
+  const a2 = -0.1562499995e-1 + y*(0.1430488765e-3 + y*(-0.6911147651e-5 + y*(0.7621095161e-6 - y*0.934945152e-7)));
+  return Math.sqrt(0.636619772/x) * (Math.cos(xx)*a1 - z*Math.sin(xx)*a2);
+}
+
+function besselJ1(x){
+  const neg = x < 0;
+  const ax = Math.abs(x);
+  let ans;
+  if(ax < 8){
+    const y = x*x;
+    const a1 = x*(72362614232.0 + y*(-7895059235.0 + y*(242396853.1 + y*(-2972611.439 + y*(15704.48260 + y*(-30.16036606))))));
+    const a2 = 144725228442.0 + y*(2300535178.0 + y*(18583304.74 + y*(99447.43394 + y*(376.9991397 + y))));
+    ans = a1 / a2;
+  } else {
+    const z = 8 / ax, y = z*z, xx = ax - 2.356194491;
+    const a1 = 1 + y*(0.183105e-2 + y*(-0.3516396496e-4 + y*(0.2457520174e-5 + y*(-0.240337019e-6))));
+    const a2 = 0.04687499995 + y*(-0.2002690873e-3 + y*(0.8449199096e-5 + y*(-0.88228987e-6 + y*0.105787412e-6)));
+    ans = Math.sqrt(0.636619772/ax) * (Math.cos(xx)*a1 - z*Math.sin(xx)*a2);
+    if(neg) ans = -ans;
+  }
+  return ans;
+}
+
+function sinc(x){ return Math.abs(x) < 1e-12 ? 1 : Math.sin(x)/x; }
+
+function lambdaToRGB(nm){
+  let r=0, g=0, b=0;
+  if(nm < 440){ r = -(nm-440)/60; b = 1; }
+  else if(nm < 490){ g = (nm-440)/50; b = 1; }
+  else if(nm < 510){ g = 1; b = -(nm-510)/20; }
+  else if(nm < 580){ r = (nm-510)/70; g = 1; }
+  else if(nm < 645){ r = 1; g = -(nm-645)/65; }
+  else { r = 1; }
+  let f = 1;
+  if(nm < 420) f = 0.35 + 0.65*(nm-380)/40;
+  if(nm > 640) f = 0.5 + 0.5*(700-nm)/60;
+  return [Math.round(255*r*f), Math.round(255*g*f), Math.round(255*b*f)];
+}
+function rgbCss(c, a){ return a === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+
+function laserName(nm){
+  if(nm < 500) return "蓝/紫激光（衍射条纹更密）";
+  if(nm < 560) return "绿光半导体激光器（典型 532 nm）";
+  if(Math.abs(nm - 632.8) < 1.5) return "He-Ne 氦氖激光器（632.8 nm）";
+  if(nm < 610) return "黄橙激光";
+  return "红光半导体激光器（典型 650 nm）";
+}
+
+// ---------------- Physics profiles ----------------
+function apDimsMm(st){
+  const p = st.params[st.ap];
+  switch(st.ap){
+    case "single": return { a: p.a, label: `缝宽 a = ${p.a.toFixed(3)} mm` };
+    case "double": return { a: p.a, d: p.d, label: `缝宽 a = ${p.a.toFixed(3)} mm，双缝间距 d = ${p.d.toFixed(3)} mm` };
+    case "circle": return { D: p.D, label: `圆孔直径 D = ${p.D.toFixed(2)} mm` };
+    case "rect": return { a: p.a, b: p.b, label: `矩形孔 a × b = ${p.a.toFixed(3)} × ${p.b.toFixed(3)} mm` };
+    case "disk": return { R: p.R, label: `圆屏半径 R = ${p.R.toFixed(2)} mm` };
+  }
+}
+
+function fresnelNumInfo(st){
+  const p = st.params[st.ap];
+  if(st.ap === "circle") return { sym: "D²/(λl)", valMm: p.D };
+  if(st.ap === "disk") return { sym: "R²/(λl)", valMm: p.R };
+  return { sym: "a²/(λl)", valMm: p.a };
+}
+
+function exactMinPosMm(aMm, lambdaNm, Lm, order=1){
+  const lam = lambdaNm * 1e-9, a = aMm * 1e-3;
+  const s = Math.min(0.9999, order * lam / a);
+  const phi = Math.asin(s);
+  return Math.tan(phi) * Lm * 1000;
+}
+
+function computeFraunhoferLine(st, N=1601){
+  const lam = st.lambda * 1e-9, L = st.L, span = st.span;
+  const p = st.params[st.ap];
+  const xs = new Float64Array(N), vals = new Float64Array(N);
+  for(let i=0;i<N;i++){
+    const x = -span + (2*span)*i/(N-1);
+    xs[i] = x;
+    const sinPhi = (x*1e-3) / Math.hypot(L, x*1e-3);
+    let I = 0;
+    if(st.ap === "single"){
+      const u = Math.PI * p.a*1e-3 * sinPhi / lam;
+      I = Math.pow(sinc(u), 2);
+    } else if(st.ap === "double"){
+      const u = Math.PI * p.a*1e-3 * sinPhi / lam;
+      const v = Math.PI * p.d*1e-3 * sinPhi / lam;
+      I = Math.pow(sinc(u), 2) * Math.pow(Math.cos(v), 2);
+    } else if(st.ap === "circle"){
+      const t = Math.PI * p.D*1e-3 * sinPhi / lam;
+      I = Math.abs(t) < 1e-9 ? 1 : Math.pow(2*besselJ1(t)/t, 2);
+    } else if(st.ap === "rect"){
+      const u = Math.PI * p.a*1e-3 * sinPhi / lam;
+      I = Math.pow(sinc(u), 2);
+    }
+    vals[i] = I;
+  }
+  return { xs, vals };
+}
+
+function computeFraunhoferRadial(st, N=800){
+  // radial intensity from r=0 to rMax = 1.5*span (mm)
+  const lam = st.lambda * 1e-9, L = st.L;
+  const p = st.params[st.ap];
+  const rMax = st.span * 1.5;
+  const r = new Float64Array(N), vals = new Float64Array(N);
+  const Dm = (st.ap === "circle" ? p.D : 2*p.R) * 1e-3;
+  for(let i=0;i<N;i++){
+    const rr = rMax * i / (N-1);
+    r[i] = rr;
+    const sinPhi = (rr*1e-3) / Math.hypot(L, rr*1e-3);
+    const t = Math.PI * Dm * sinPhi / lam;
+    vals[i] = Math.abs(t) < 1e-9 ? 1 : Math.pow(2*besselJ1(t)/t, 2);
+  }
+  return { r, vals };
+}
+
+function simpsonComplexIntegral(a0, a1, N, fn){
+  // integrate fn(x) returning [re, im] over [a0, a1] with Simpson rule (N even)
+  const h = (a1 - a0) / N;
+  let re = 0, im = 0;
+  for(let i=0;i<=N;i++){
+    const x = a0 + i*h;
+    const w = (i===0 || i===N) ? 1 : (i%2 ? 4 : 2);
+    const [fr, fi] = fn(x);
+    re += w*fr; im += w*fi;
+  }
+  return [re*h/3, im*h/3];
+}
+
+function computeFresnelLine(st, N=1601){
+  const lam = st.lambda * 1e-9, L = st.L, span = st.span;
+  const k = Math.PI / (lam * L); // phase = k*(x-x')^2
+  const p = st.params[st.ap];
+  const xs = new Float64Array(N), vals = new Float64Array(N);
+
+  function integrateInterval(xm, x0m, x1m, M){
+    let re = 0, im = 0;
+    const h = (x1m - x0m) / M;
+    for(let j=0;j<=M;j++){
+      const xp = x0m + j*h;
+      const dx = xm - xp;
+      const ph = k * dx * dx;
+      const w = (j===0 || j===M) ? 1 : (j%2 ? 4 : 2);
+      re += w*Math.cos(ph); im += w*Math.sin(ph);
+    }
+    return [re*h/3, im*h/3];
+  }
+
+  if(st.ap === "rect"){
+    // separable 2D: compute |Ux(x)|^2 along centerline (Uy(0) normalization ~ 1)
+    const a = p.a*1e-3;
+    for(let i=0;i<N;i++){
+      const x = (-span + 2*span*i/(N-1))*1e-3;
+      xs[i] = x*1000;
+      const [re, im] = integrateInterval(x, -a/2, a/2, 160);
+      vals[i] = (re*re + im*im) / (a*a);
+    }
+    return { xs, vals, normNote: true };
+  }
+
+  const a = p.a * 1e-3;
+  for(let i=0;i<N;i++){
+    const x = (-span + 2*span*i/(N-1))*1e-3;
+    xs[i] = x*1000;
+    if(st.ap === "single"){
+      const [re, im] = integrateInterval(x, -a/2, a/2, 200);
+      vals[i] = (re*re + im*im)/(a*a);
+    } else if(st.ap === "double"){
+      const d = p.d*1e-3;
+      const [r1, i1] = integrateInterval(x, -d/2 - a/2, -d/2 + a/2, 120);
+      const [r2, i2] = integrateInterval(x, d/2 - a/2, d/2 + a/2, 120);
+      const re = r1 + r2, im = i1 + i2;
+      vals[i] = (re*re + im*im)/(4*a*a);
+    } else {
+      vals[i] = 1;
+    }
+  }
+  return { xs, vals, normNote: true };
+}
+
+function computeFresnelRadial(st, N=700){
+  const lam = st.lambda * 1e-9, L = st.L;
+  const k0 = 2*Math.PI/lam;
+  const alpha = Math.PI/(lam*L);
+  const C = 2*Math.PI/(lam*L);
+  const p = st.params[st.ap];
+  const Rad = (st.ap === "circle" ? p.D/2 : p.R) * 1e-3; // aperture/shadow radius in m
+  const rMax = st.span * 1.5;
+  const r = new Float64Array(N), vals = new Float64Array(N);
+  const M = 200;
+  const h = Rad / M;
+  // precompute aperture r' nodes and weights and Fresnel phase
+  const rn = new Float64Array(M+1), wn = new Float64Array(M+1), ph = new Float64Array(M+1), sinR2 = new Float64Array(M+1), cosR2 = new Float64Array(M+1);
+  for(let j=0;j<=M;j++){
+    rn[j] = j*h;
+    wn[j] = ((j===0 || j===M) ? 1 : (j%2 ? 4 : 2)) * h / 3 * rn[j];
+    cosR2[j] = Math.cos(alpha*rn[j]*rn[j]);
+    sinR2[j] = Math.sin(alpha*rn[j]*rn[j]);
+  }
+  for(let i=0;i<N;i++){
+    const rhoMm = rMax * i/(N-1);
+    r[i] = rhoMm;
+    const rho = rhoMm * 1e-3;
+    let Qre = 0, Qim = 0;
+    for(let j=0;j<=M;j++){
+      const arg = k0 * rn[j] * rho / L;
+      const J = besselJ0(arg);
+      const base = wn[j] * J;
+      Qre += base * cosR2[j];
+      Qim += base * sinR2[j];
+    }
+    // U_ap = -i*C * (Qre + i Qim) = C*Qim - i*C*Qre
+    const uRe = C * Qim, uIm = -C * Qre;
+    if(st.ap === "circle"){
+      vals[i] = uRe*uRe + uIm*uIm;
+    } else {
+      // Babinet: U_disk = U_unob - U_ap = 1 - U_ap；有限宽度高斯光束照明包络使几何阴影外平滑衰减
+      const rIn = 2.4 * (p.R * 1e-3);
+      const env = Math.exp(-2 * (rho*rho) / (rIn*rIn));
+      vals[i] = ((1 - uRe)*(1 - uRe) + uIm*uIm) * env;
+    }
+  }
+  return { r, vals };
+}
+
+function computeRectFresnelGrid(st){
+  // separable complex amplitude ux(x), uy(y) at MxM grid to form 2D intensity
+  const M = 220;
+  const lam = st.lambda * 1e-9, L = st.L, span = st.span;
+  const k = Math.PI/(lam*L);
+  const p = st.params[st.ap];
+  function axisAmp(aMm){
+    const a = aMm*1e-3;
+    const H = a/160;
+    const re = new Float64Array(M), im = new Float64Array(M);
+    for(let i=0;i<M;i++){
+      const x = (-span + 2*span*i/(M-1))*1e-3;
+      let sr=0, si=0;
+      for(let j=0;j<=160;j++){
+        const xp = -a/2 + j*H;
+        const dx = x - xp;
+        const ph = k*dx*dx;
+        const w = (j===0||j===160) ? 1 : (j%2 ? 4 : 2);
+        sr += w*Math.cos(ph); si += w*Math.sin(ph);
+      }
+      re[i] = sr*H/3 / a; im[i] = si*H/3 / a;
+    }
+    return { re, im };
+  }
+  return { M, ux: axisAmp(p.a), uy: axisAmp(p.b), span };
+}
+
+let cacheKey = "", cacheData = null, cacheRectF = null;
+function getComputed(){
+  const st = state;
+  const key = JSON.stringify([st.ap, st.regime, st.lambda, st.L, st.span, st.params[st.ap]]);
+  if(key === cacheKey && cacheData) return cacheData;
+  let line = null, rad = null, rectGrid = null;
+  const isRadial = st.ap === "circle" || st.ap === "disk";
+  if(st.regime === "fraunhofer"){
+    if(isRadial) rad = computeFraunhoferRadial(st);
+    else line = computeFraunhoferLine(st);
+  } else {
+    if(isRadial) rad = computeFresnelRadial(st);
+    else {
+      line = computeFresnelLine(st);
+      if(st.ap === "rect") rectGrid = computeRectFresnelGrid(st);
+    }
+  }
+  cacheKey = key;
+  cacheData = { line, rad, rectGrid, isRadial };
+  cacheRectF = rectGrid;
+  return cacheData;
+}
+
+function interpProfile(arr, pos){
+  const coord = arr.r ? arr.r : arr.xs;
+  const N = coord.length;
+  let t;
+  if(arr.r){
+    const c = Math.max(0, Math.min(coord[N-1], Math.abs(pos)));
+    t = (c / coord[N-1]) * (N - 1);
+  } else {
+    const lo = coord[0], hi = coord[N-1];
+    const c = Math.max(lo, Math.min(hi, pos));
+    t = ((c - lo) / (hi - lo)) * (N - 1);
+  }
+  const i = Math.min(N-2, Math.max(0, Math.floor(t)));
+  const f = t - i;
+  return arr.vals[i]*(1-f) + arr.vals[i+1]*f;
+}
+
+function intensity1D(xMm){
+  const comp = getComputed();
+  if(comp.isRadial) return interpProfile(comp.rad, Math.abs(xMm));
+  return interpProfile(comp.line, xMm);
+}
+
+function intensity2D(xMm, yMm){
+  const comp = getComputed();
+  const st = state;
+  if(comp.isRadial) return interpProfile(comp.rad, Math.hypot(xMm, yMm));
+  if(st.ap === "rect"){
+    if(st.regime === "fraunhofer"){
+      const lam = st.lambda*1e-9, L = st.L, p = st.params.rect;
+      const sx = (xMm*1e-3)/Math.hypot(L, xMm*1e-3);
+      const sy = (yMm*1e-3)/Math.hypot(L, yMm*1e-3);
+      const u = Math.PI*p.a*1e-3*sx/lam, v = Math.PI*p.b*1e-3*sy/lam;
+      return Math.pow(sinc(u),2)*Math.pow(sinc(v),2);
+    } else {
+      const g = cacheRectF;
+      const i = Math.max(0, Math.min(g.M-1, Math.round((xMm + g.span)/(2*g.span)*(g.M-1))));
+      const j = Math.max(0, Math.min(g.M-1, Math.round((-yMm + g.span)/(2*g.span)*(g.M-1))));
+      const re = g.ux.re[i]*g.uy.re[j] - g.ux.im[i]*g.uy.im[j];
+      const im = g.ux.im[i]*g.uy.re[j] + g.ux.re[i]*g.uy.im[j];
+      return re*re + im*im;
+    }
+  }
+  // single & double: 1D profile times soft vertical beam envelope
+  const I = intensity1D(xMm);
+  const env = Math.exp(-Math.pow(yMm / (0.62*st.span), 4));
+  return I * env;
+}
+
+// theory reference Fraunhofer profile for overlay
+function theoryFraunhoferAt(xMm){
+  const lam = state.lambda*1e-9, L = state.L, p = state.params[state.ap];
+  const sinPhi = (xMm*1e-3)/Math.hypot(L, xMm*1e-3);
+  if(state.ap === "single"){ return Math.pow(sinc(Math.PI*p.a*1e-3*sinPhi/lam), 2); }
+  if(state.ap === "double"){
+    const u = Math.PI*p.a*1e-3*sinPhi/lam, v = Math.PI*p.d*1e-3*sinPhi/lam;
+    return Math.pow(sinc(u),2)*Math.pow(Math.cos(v),2);
+  }
+  if(state.ap === "rect"){ return Math.pow(sinc(Math.PI*p.a*1e-3*sinPhi/lam),2); }
+  const Dm = (state.ap === "circle" ? p.D : 2*p.R)*1e-3;
+  const t = Math.PI*Dm*sinPhi/lam;
+  return Math.abs(t)<1e-9 ? 1 : Math.pow(2*besselJ1(t)/t,2);
+}
+
+// ---------------- Drawing: optics diagram ----------------
+function drawOptics(){
+  const cv = $("opticsCanvas"), ctx = setupHiDPI(cv);
+  const W = 900, H = 370, cy = 180;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#070d18"; ctx.fillRect(0,0,W,H);
+  const col = lambdaToRGB(state.lambda);
+  const colCss = rgbCss(col);
+  const st = state, p = st.params[st.ap];
+
+  // optical axis
+  ctx.strokeStyle = "rgba(157,177,212,0.28)"; ctx.setLineDash([6,5]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(875, cy); ctx.stroke(); ctx.setLineDash([]);
+
+  const xLaserEnd = 150, xSlit = 370, xScreen = 825;
+  // laser housing
+  ctx.fillStyle = "#1e3358"; ctx.strokeStyle = "#5b82c4"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(35, cy-30, 105, 60, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ff4d5e"; ctx.beginPath(); ctx.arc(48, cy, 6, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#e6eefc"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("激光器", 87, cy+5);
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11.5px sans-serif";
+  ctx.fillText(`λ = ${st.lambda} nm`, 87, cy+47);
+
+  // incident parallel rays
+  ctx.save();
+  ctx.shadowColor = colCss; ctx.shadowBlur = 8;
+  ctx.strokeStyle = colCss; ctx.lineWidth = 2.2;
+  for(const dy of [-14, 0, 14]){
+    drawArrow(ctx, xLaserEnd, cy+dy, xSlit-4, cy+dy, colCss, 2.2, 7);
+  }
+  ctx.restore();
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11.5px sans-serif";
+  ctx.fillText("近似平行光", 255, cy-24);
+
+  // aperture plate at xSlit
+  const plateH = 150;
+  const gapPx = Math.max(3, Math.min(26, (st.ap === "disk" ? 2*p.R : st.ap === "circle" ? p.D : p.a) * 55));
+  ctx.fillStyle = "#4a5d80";
+  if(st.ap === "disk"){
+    // opaque disk cross-section: vertical bar at center
+    ctx.fillStyle = "#8b6f47";
+    ctx.fillRect(xSlit-4, cy - gapPx/2, 8, gapPx);
+    ctx.strokeStyle = "#d6b47a"; ctx.strokeRect(xSlit-4, cy - gapPx/2, 8, gapPx);
+  } else if(st.ap === "double"){
+    const aPx = Math.max(2.5, p.a*45), dPx = Math.max(aPx+8, p.d*45);
+    const half = plateH/2;
+    const g1 = -dPx/2, g2 = dPx/2; // canvas y offsets relative cy (center)
+    const segs = [[-half, g1 - aPx/2], [g1 + aPx/2, g2 - aPx/2], [g2 + aPx/2, half]];
+    ctx.fillStyle = "#4a5d80";
+    for(const [s0, s1] of segs){
+      if(s1 > s0) ctx.fillRect(xSlit-4, cy+s0, 8, s1-s0);
+    }
+  } else {
+    ctx.fillRect(xSlit-4, cy - plateH/2, 8, plateH/2 - gapPx/2);
+    ctx.fillRect(xSlit-4, cy + gapPx/2, 8, plateH/2 - gapPx/2);
+  }
+
+  // labels of element
+  const elTitle = st.ap === "single" ? "单缝" : st.ap === "double" ? "双缝" : st.ap === "circle" ? "圆孔" : st.ap === "rect" ? "矩形孔" : "圆屏";
+  const dims = apDimsMm(st);
+  ctx.fillStyle = "#e6eefc"; ctx.font = "bold 13px sans-serif";
+  ctx.fillText(elTitle, xSlit, cy + plateH/2 + 24);
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11.5px sans-serif";
+  ctx.fillText(dims.label, xSlit + 155, cy + plateH/2 + 24);
+
+  // screen bar
+  ctx.fillStyle = "#5c6f92"; ctx.fillRect(xScreen-3, cy-155, 6, 310);
+
+  // compute L in pixels: schematic mapping
+  const spanMm = st.span;
+  const pxPerMm = 150 / Math.max(6, spanMm*0.85);
+  let x1Mm = 0;
+  if(st.ap === "single" || st.ap === "rect") x1Mm = exactMinPosMm(p.a, st.lambda, st.L);
+  else if(st.ap === "circle") x1Mm = 1.21967 * st.lambda * st.L / (1000 * p.D);
+  else if(st.ap === "double") x1Mm = exactMinPosMm(p.d, st.lambda, st.L); // interference first max / dark spacing
+
+  if(st.ap === "disk"){
+    // straight shadow boundaries from opaque disk edge
+    const shPx = (p.R*55)/2 * 2; // radius on drawing
+    const diskRadPx = Math.max(6, gapPx/2);
+    ctx.fillStyle = "rgba(255,209,102,0.06)";
+    ctx.beginPath(); ctx.moveTo(xSlit, cy-diskRadPx); ctx.lineTo(xScreen, cy-diskRadPx); ctx.lineTo(xScreen, cy+diskRadPx); ctx.lineTo(xSlit, cy+diskRadPx); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(255,209,102,0.45)"; ctx.setLineDash([5,4]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xSlit, cy-diskRadPx); ctx.lineTo(xScreen, cy-diskRadPx);
+    ctx.moveTo(xSlit, cy+diskRadPx); ctx.lineTo(xScreen, cy+diskRadPx); ctx.stroke(); ctx.setLineDash([]);
+    // bent rays around obstacle toward center (Poisson)
+    ctx.strokeStyle = rgbCss(col, 0.55); ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(xLaserEnd+20, cy-diskRadPx-14); ctx.lineTo(xSlit-5, cy-diskRadPx-10); ctx.lineTo(xScreen-2, cy-2);
+    ctx.moveTo(xLaserEnd+20, cy+diskRadPx+14); ctx.lineTo(xSlit-5, cy+diskRadPx+10); ctx.lineTo(xScreen-2, cy+2);
+    ctx.stroke();
+    drawArrow(ctx, xSlit+20, cy, xScreen-4, cy, rgbCss(col, 0.75), 1.6, 8);
+    ctx.fillStyle = "#5ef2b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("衍射光绕入几何阴影 → 中心形成泊松亮斑", xSlit+45, cy-16);
+  } else {
+    const halfAngleTan = x1Mm*1e-3 / st.L;
+    const theta1Deg = Math.atan(halfAngleTan)/DEG;
+    // cone boundaries (±θ1) and (±θ2)
+    for(const mult of [1, 2]){
+      const ym = x1Mm*mult*pxPerMm;
+      const alpha = mult === 1 ? 0.65 : 0.25;
+      ctx.strokeStyle = mult === 1 ? "#5ef2b8" : "rgba(157,177,212,0.35)";
+      ctx.setLineDash(mult === 1 ? [6,4] : [3,4]);
+      ctx.lineWidth = mult === 1 ? 1.6 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(xSlit+4, cy-gapPx/2); ctx.lineTo(xScreen, cy-ym);
+      ctx.moveTo(xSlit+4, cy+gapPx/2); ctx.lineTo(xScreen, cy+ym);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // several diffracted rays inside cone
+    ctx.save();
+    ctx.shadowColor = colCss; ctx.shadowBlur = 6;
+    for(const f of [-0.8, -0.4, 0, 0.4, 0.8]){
+      drawArrow(ctx, xSlit+4, cy + f*gapPx*0.4, xScreen-4, cy + f*x1Mm*pxPerMm*0.85, rgbCss(col, 0.55), 1.6, 6);
+    }
+    ctx.restore();
+    if(st.ap === "single" || st.ap === "rect"){
+      ctx.fillStyle = "#5ef2b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`±θ₁ = ±${theta1Deg.toFixed(3)}°（第1级暗纹方向，sinθ₁≈λ/a）`, xSlit+70, cy - x1Mm*pxPerMm - 12);
+    } else if(st.ap === "double"){
+      ctx.fillStyle = "#5ef2b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`相邻干涉亮纹角间隔 Δθ ≈ λ/d（图中绿色虚线为 Δθ 间隔）`, xSlit+60, cy - Math.min(145, x1Mm*pxPerMm) - 10);
+    } else if(st.ap === "circle"){
+      ctx.fillStyle = "#5ef2b8"; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`第一暗环角半径 θ₁ ≈ 1.22λ/D = ${theta1Deg.toFixed(3)}°`, xSlit+60, cy - x1Mm*pxPerMm - 10);
+    }
+  }
+
+  // intensity curve drawn sideways on screen (horizontal extent left from screen bar)
+  ctx.beginPath();
+  const curveSpanPx = 52;
+  for(let j=0;j<=200;j++){
+    const yy = cy - 145 + 290*j/200;
+    const xMmPos = (yy - cy) / pxPerMm;
+    const I = intensity1D(xMmPos);
+    const xx = xScreen - 6 - curveSpanPx * Math.min(1.15, I) / 1.15;
+    if(j===0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+  }
+  ctx.strokeStyle = "#ffc857"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#ffc857"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+  ctx.fillText("I(x)", xScreen - 8, cy - 132);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#e6eefc"; ctx.font = "bold 13px sans-serif";
+  ctx.fillText("观察屏", xScreen, cy - 164);
+
+  // distance dimension l
+  const dimY = H - 32;
+  ctx.strokeStyle = "#9db1d4"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(xSlit, dimY); ctx.lineTo(xScreen, dimY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(xSlit, dimY-9); ctx.lineTo(xSlit, dimY+9); ctx.moveTo(xScreen, dimY-9); ctx.lineTo(xScreen, dimY+9); ctx.stroke();
+  drawArrow(ctx, xSlit+55, dimY, xSlit, dimY, "#9db1d4", 1.4, 7);
+  drawArrow(ctx, xScreen-55, dimY, xScreen, dimY, "#9db1d4", 1.4, 7);
+  ctx.fillStyle = "#0b1220"; ctx.fillRect((xSlit+xScreen)/2-78, dimY-11, 156, 22);
+  ctx.fillStyle = "#cfe2ff"; ctx.font = "bold 13px sans-serif";
+  ctx.fillText(`缝屏距离 l = ${st.L.toFixed(2)} m`, (xSlit+xScreen)/2, dimY+4.5);
+
+  // status pills
+  const fnInfo = fresnelNumInfo(st);
+  const pChar = fnInfo.valMm*1e-3, lam = st.lambda*1e-9;
+  const NF = pChar*pChar/(lam*st.L);
+  $("regimeTag").textContent = st.regime === "fraunhofer" ? "夫琅禾费衍射模型（平行光 / 远场近似）" : "菲涅尔衍射模型（菲涅尔衍射积分）";
+  $("fresnelPill").innerHTML = `菲涅尔数 N<sub>F</sub> = ${fnInfo.sym} = <strong>${NF.toFixed(3)}</strong>（${NF < 0.3 ? "远场条件较好" : NF < 1 ? "过渡区" : "近场特征明显"}）`;
+  $("opticsPills").innerHTML = `
+    <span class="pill">元件：<strong>${elTitle}</strong></span>
+    <span class="pill">${dims.label}</span>
+    <span class="pill">l = <strong>${st.L.toFixed(2)} m</strong></span>
+    <span class="pill ${st.regime==="fraunhofer" ? "ok" : "warn"}">${st.regime === "fraunhofer" ? "夫琅禾费衍射" : "菲涅尔衍射"}</span>`;
+}
+
+// ---------------- Drawing: screen pattern ----------------
+const patternOff = document.createElement("canvas");
+patternOff.width = 360; patternOff.height = 360;
+const patCtx = patternOff.getContext("2d");
+
+function renderPatternTo(ctx, dx, dy, dw, dh){
+  const st = state, N = patternOff.width;
+  const img = patCtx.createImageData(N, N);
+  const d = img.data;
+  const col = lambdaToRGB(st.lambda);
+  const span = st.span;
+  for(let j=0;j<N;j++){
+    const ym = (0.5 - (j+0.5)/N) * 2 * span; // top of image = +y on screen
+    for(let i=0;i<N;i++){
+      const xm = ((i+0.5)/N - 0.5) * 2 * span;
+      const I = Math.max(0, intensity2D(xm, ym));
+      const b = Math.pow(1 - Math.exp(-1.35 * I), 0.65);
+      const idx = (j*N + i)*4;
+      const v = Math.min(1, b);
+      d[idx]   = Math.min(255, 12 + col[0]*v);
+      d[idx+1] = Math.min(255, 18 + col[1]*v);
+      d[idx+2] = Math.min(255, 30 + col[2]*v);
+      d[idx+3] = 255;
+    }
+  }
+  patCtx.putImageData(img, 0, 0);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(patternOff, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function drawScreen(){
+  const cv = $("screenCanvas"), ctx = setupHiDPI(cv);
+  const W = 440, H = 440, pad = 32, S = W - 2*pad;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#0a1120"; ctx.fillRect(0,0,W,H);
+  renderPatternTo(ctx, pad, pad, S, S);
+  ctx.strokeStyle = "#3b5582"; ctx.lineWidth = 1.2;
+  ctx.strokeRect(pad, pad, S, S);
+
+  const X = mm => pad + (mm/(2*state.span) + 0.5)*S;
+  // ticks & ruler
+  ctx.fillStyle = "#9db1d4"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  for(const f of [-1, -0.5, 0, 0.5, 1]){
+    const mm = f*state.span, px = X(mm);
+    ctx.strokeStyle = "#9db1d4";
+    ctx.beginPath(); ctx.moveTo(px, pad+S); ctx.lineTo(px, pad+S+5); ctx.stroke();
+    ctx.fillText((mm > 0 ? "+" : "") + (+mm.toFixed(1)), px, pad+S+19);
+  }
+  ctx.fillStyle = "#cfe2ff"; ctx.font = "12px sans-serif";
+  ctx.fillText("屏上水平坐标 x (mm)", W/2, H-4);
+  ctx.save();
+  ctx.translate(13, H/2); ctx.rotate(-Math.PI/2); ctx.textAlign = "center";
+  ctx.fillText(`纵向尺度与横向相同（±${state.span} mm）`, 0, 0);
+  ctx.restore();
+
+  // crosshair center
+  ctx.strokeStyle = "rgba(230,238,252,0.22)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(0), pad+S/2-8); ctx.lineTo(X(0), pad+S/2+8);
+  ctx.moveTo(pad+S/2-8, pad+S/2); ctx.lineTo(pad+S/2+8, pad+S/2); ctx.stroke();
+
+  // cursors L & R
+  drawVLine(ctx, X(state.curL), pad, S, "#5ef2b8", "L", true);
+  drawVLine(ctx, X(state.curR), pad, S, "#ffb347", "R", true);
+
+  if(state.hoverX !== null && Math.abs(state.hoverX) <= state.span){
+    const hx = X(state.hoverX);
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(hx, pad); ctx.lineTo(hx, pad+S); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  const dims = apDimsMm(state);
+  $("screenPills").innerHTML = `
+    <span class="pill">中央亮纹/斑特征：${state.ap==="single" ? `半宽 x₁≈${(state.lambda*state.L/1000/state.params.single.a).toFixed(2)} mm` : state.ap==="circle" ? `艾里斑半径 r₁≈${(1.21967*state.lambda*state.L/1000/state.params.circle.D).toFixed(2)} mm` : dims.label}</span>`;
+}
+
+function drawVLine(ctx, x, top, h, color, label, tagBg){
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top+h); ctx.stroke();
+  ctx.setLineDash([]);
+  if(tagBg){
+    ctx.fillStyle = color;
+    ctx.fillRect(x-9, top, 18, 17);
+    ctx.fillStyle = "#08101e"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(label, x, top+12.5);
+  }
+  ctx.restore();
+}
+
+// ---------------- Drawing: curve ----------------
+function niceCeil(v){
+  if(v <= 1.2) return 1.2;
+  const steps = [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40];
+  for(const s of steps) if(v <= s) return s;
+  return Math.ceil(v/10)*10;
+}
+
+function drawCurve(){
+  const cv = $("curveCanvas"), ctx = setupHiDPI(cv);
+  const W = 900, H = 320, mL = 66, mR = 24, mT = 38, mB = 46;
+  const pw = W - mL - mR, ph = H - mT - mB;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle = "#070d18"; ctx.fillRect(0,0,W,H);
+
+  const st = state;
+  const xs = [], N = 1200;
+  let maxI = 1;
+  for(let i=0;i<=N;i++){
+    const x = -st.span + 2*st.span*i/N;
+    const I = intensity1D(x);
+    xs.push([x, I]);
+    if(I > maxI) maxI = I;
+  }
+  const topLin = niceCeil(maxI * 1.04);
+  const logMin = -4, logMax = 0.25; // 10^-4 .. ~1.78
+  const Y = I => {
+    if(st.logScale){
+      const lv = Math.max(logMin, Math.log10(Math.max(I, 1e-4)));
+      return mT + ph * (1 - (lv - logMin)/(logMax - logMin));
+    }
+    return mT + ph * (1 - Math.min(1, I/topLin));
+  };
+  const X = x => mL + (x/(2*st.span) + 0.5)*pw;
+
+  // grid & labels
+  ctx.font = "11.5px sans-serif"; ctx.fillStyle = "#9db1d4"; ctx.textAlign = "center";
+  const xStep = niceStep(2*st.span / 8);
+  for(let xv = -Math.floor(st.span/xStep)*xStep; xv <= st.span + 1e-6; xv += xStep){
+    if(Math.abs(xv) > st.span) continue;
+    const px = X(xv);
+    ctx.strokeStyle = Math.abs(xv) < 1e-9 ? "#3d5785" : "#17243c"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, mT); ctx.lineTo(px, mT+ph); ctx.stroke();
+    ctx.fillText((+xv.toFixed(3)), px, mT+ph+18);
+  }
+  ctx.fillText("屏上位置 x (mm)　（横坐标跨度 ±" + st.span + " mm）", mL+pw/2, H-8);
+
+  ctx.textAlign = "right";
+  if(st.logScale){
+    for(const e of [0, -1, -2, -3, -4]){
+      const I = Math.pow(10, e);
+      const py = Y(I);
+      ctx.strokeStyle = "#17243c"; ctx.beginPath(); ctx.moveTo(mL, py); ctx.lineTo(mL+pw, py); ctx.stroke();
+      ctx.fillText("10^" + e, mL-8, py+4);
+    }
+  } else {
+    for(let k=0;k<=4;k++){
+      const I = topLin*k/4, py = Y(I);
+      ctx.strokeStyle = k===0 ? "#3d5785" : "#17243c";
+      ctx.beginPath(); ctx.moveTo(mL, py); ctx.lineTo(mL+pw, py); ctx.stroke();
+      ctx.fillText(I.toFixed(I<2 ? 2 : 1), mL-8, py+4);
+    }
+  }
+  ctx.save(); ctx.translate(16, mT+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign = "center";
+  ctx.fillStyle = "#cfe2ff"; ctx.font = "12px sans-serif";
+  ctx.fillText(st.logScale ? "相对光强 log₁₀(I/I₀)" : "相对光强 I / I₀", 0, 0);
+  ctx.restore();
+
+  // mark theoretical minima
+  if(st.markMin){
+    ctx.save();
+    if(st.ap === "single" || st.ap === "rect"){
+      const x1 = exactMinPosMm(st.params[st.ap].a, st.lambda, st.L);
+      for(const m of [-3,-2,-1,1,2,3]){
+        const xp = x1*m;
+        if(Math.abs(xp) > st.span) continue;
+        const px = X(xp);
+        ctx.strokeStyle = "rgba(255,200,87,0.45)"; ctx.setLineDash([4,4]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(px, mT); ctx.lineTo(px, mT+ph); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#ffd984"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`${m}级`, px, mT+ph-5 - (Math.abs(m)%2 ? 14 : 0));
+      }
+    } else if(st.ap === "double"){
+      const p = st.params.double;
+      const envX = exactMinPosMm(p.a, st.lambda, st.L);
+      const dx = st.lambda*st.L/(1000*p.d); // fringe spacing mm
+      for(let k=-Math.floor(st.span/envX); k<=Math.floor(st.span/envX); k++){
+        if(k===0) continue;
+        const px = X(k*envX);
+        ctx.strokeStyle = "rgba(255,200,87,0.5)"; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(px, mT); ctx.lineTo(px, mT+ph); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if(Math.abs(p.d/p.a - Math.round(p.d/p.a)) < 0.02){
+        const mr = Math.round(p.d/p.a);
+        ctx.fillStyle = "#ff8a9b"; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(`当前 d/a ≈ ${mr}：第 ±${mr}、±${2*mr}… 级干涉主极大缺级！`, mL+8, mT+16);
+      }
+    } else if(st.ap === "circle"){
+      const r1 = 1.21967*st.lambda*st.L/(1000*st.params.circle.D);
+      for(const s of [-1,1]){
+        if(r1 > st.span) continue;
+        const px = X(s*r1);
+        ctx.strokeStyle = "#ffc857"; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(px, mT); ctx.lineTo(px, mT+ph); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+    } else if(st.ap === "disk"){
+      const R = st.params.disk.R;
+      for(const s of [-1,1]){
+        const px = X(s*R);
+        ctx.strokeStyle = "rgba(255,107,122,0.55)"; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(px, mT); ctx.lineTo(px, mT+ph); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.fillStyle = "#9db1d4"; ctx.font = "11px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`红虚线：几何阴影边缘 ±R`, mL+8, mT+ph-6);
+    }
+    ctx.restore();
+  }
+
+  // dashed far-field reference in fresnel mode
+  if(st.regime === "fresnel" && st.ap !== "disk"){
+    ctx.beginPath();
+    for(let i=0;i<=N;i+=3){
+      const x = -st.span + 2*st.span*i/N;
+      const I = theoryFraunhoferAt(x);
+      const px = X(x), py = Y(I);
+      if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "rgba(94,242,184,0.5)"; ctx.setLineDash([5,4]); ctx.lineWidth = 1.3; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#5ef2b8"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText("绿虚线：夫琅禾费远场理论", mL+pw-8, mT+14);
+  }
+
+  // main curve
+  ctx.save();
+  ctx.beginPath();
+  for(let i=0;i<xs.length;i++){
+    const px = X(xs[i][0]), py = Y(xs[i][1]);
+    if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = "#4cc3ff"; ctx.lineWidth = 2.2;
+  ctx.shadowColor = "rgba(76,195,255,0.55)"; ctx.shadowBlur = 7;
+  ctx.stroke();
+  ctx.restore();
+
+  // dual cursors & delta bracket
+  drawVLine(ctx, X(st.curL), mT, ph, "#5ef2b8", "L", true);
+  drawVLine(ctx, X(st.curR), mT, ph, "#ffb347", "R", true);
+  const bx1 = X(st.curL), bx2 = X(st.curR), by = mT + ph*0.52;
+  ctx.strokeStyle = "rgba(230,238,252,0.55)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(bx1, by); ctx.lineTo(bx2, by); ctx.stroke();
+  ctx.fillStyle = "rgba(11,18,32,0.85)"; ctx.fillRect((bx1+bx2)/2-52, by-10, 104, 19);
+  ctx.fillStyle = "#e6eefc"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`Δx = ${Math.abs(st.curR-st.curL).toFixed(3)} mm`, (bx1+bx2)/2, by+3.5);
+
+  // pills
+  const IL = intensity1D(st.curL), IR = intensity1D(st.curR);
+  let extraInfo = "";
+  if(st.ap === "single" || st.ap === "rect"){
+    const x1t = exactMinPosMm(st.params[st.ap].a, st.lambda, st.L);
+    extraInfo = `｜理论 x₁=${x1t.toFixed(3)} mm，Δx₀=${(2*x1t).toFixed(3)} mm`;
+  } else if(st.ap === "double"){
+    extraInfo = `｜干涉间距 Δx=λl/d=${(st.lambda*st.L/(1000*st.params.double.d)).toFixed(3)} mm，黄虚线：包络 ±x₁`;
+  } else if(st.ap === "circle"){
+    extraInfo = `｜r₁ = 1.22λl/D = ${(1.21967*st.lambda*st.L/(1000*st.params.circle.D)).toFixed(3)} mm`;
+  } else {
+    extraInfo = `｜中心 x=0 亮峰即泊松亮斑`;
+  }
+  $("curveTag").textContent = `${st.logScale ? "纵轴：对数" : "纵轴：线性 I/I₀"} ${extraInfo}`;
+  $("cursorPills").innerHTML = `
+    <span class="pill">游标 L：x = <strong>${st.curL.toFixed(3)} mm</strong>，I/I₀ = <strong>${fmtSci(IL)}</strong></span>
+    <span class="pill">游标 R：x = <strong>${st.curR.toFixed(3)} mm</strong>，I/I₀ = <strong>${fmtSci(IR)}</strong></span>
+    <span class="pill ok">游标间距 |x_R − x_L| = <strong>${Math.abs(st.curR-st.curL).toFixed(3)} mm</strong></span>
+    ${st.hoverX !== null ? `<span class="pill">光标处 x = ${st.hoverX.toFixed(2)} mm，I/I₀ = ${fmtSci(intensity1D(st.hoverX))}</span>` : ""}`;
+}
+
+function fmtSci(v){
+  if(v >= 0.001) return v.toFixed(4);
+  return v.toExponential(2);
+}
+function niceStep(raw){
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw/mag;
+  if(f < 1.5) return mag;
+  if(f < 3) return 2*mag;
+  if(f < 7) return 5*mag;
+  return 10*mag;
+}
+
+// ---------------- Snapshots ----------------
+function drawSnapshot(which){
+  const key = "snap" + which + "Canvas";
+  const cv = $(key), ctx = setupHiDPI(cv);
+  const W = 380, H = 220;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle = "#0a1322"; ctx.fillRect(0,0,W,H);
+  const s = state.snaps[which];
+  if(!s){
+    ctx.fillStyle = "#5f7398"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("点击上方「保存当前图样 → 快照 " + which + "」", W/2, H/2);
+    $("snap" + which + "Label").textContent = `快照 ${which}（尚未保存）`;
+    return;
+  }
+  const savedState = { ap: state.ap, regime: state.regime, lambda: state.lambda, L: state.L, span: state.span, params: state.params, curL: state.curL, curR: state.curR };
+  // temporarily compute pattern using snapshot settings by swapping state fields
+  applySnapToTemp(s);
+  renderPatternTo(ctx, 10, 8, 204, 204);
+  ctx.strokeStyle = "#3b5582"; ctx.strokeRect(10, 8, 204, 204);
+  // mini curve on right
+  const mL = 228, mW = 140, mT = 28, mH = 105;
+  ctx.strokeStyle = "#344a73"; ctx.strokeRect(mL, mT, mW, mH);
+  ctx.beginPath();
+  let mx = 1.05;
+  for(let i=0;i<=200;i++){
+    const xm = -s.span + 2*s.span*i/200;
+    const v = intensity1D(xm);
+    if(v > mx) mx = v;
+  }
+  for(let i=0;i<=200;i++){
+    const xm = -s.span + 2*s.span*i/200;
+    const v = Math.min(mx, intensity1D(xm));
+    const px = mL + mW*i/200, py = mT + mH*(1 - v/mx);
+    if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = "#4cc3ff"; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.fillStyle = "#cfe2ff"; ctx.font = "11px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(`${AP_NAMES[s.ap]} · λ=${s.lambda} nm`, mL, mT+mH+20);
+  ctx.fillText(`l = ${s.L.toFixed(2)} m · 范围 ±${s.span} mm`, mL, mT+mH+38);
+  ctx.fillText(s.regime === "fraunhofer" ? "夫琅禾费衍射" : "菲涅尔衍射", mL, mT+mH+56);
+  // restore state
+  Object.assign(state, savedState);
+  // state.params was replaced? applySnapToTemp only mutates top-level scalar fields, keep params deep copy
+  state.params = savedState.params;
+  cacheKey = ""; cacheData = null;
+  getComputed();
+
+  $("snap" + which + "Label").textContent = `快照 ${which}：${AP_NAMES[s.ap]}，l = ${s.L.toFixed(2)} m，λ = ${s.lambda} nm，${s.dimText}`;
+}
+
+function applySnapToTemp(s){
+  state.ap = s.ap; state.regime = s.regime; state.lambda = s.lambda; state.L = s.L; state.span = s.span;
+  // temporarily set active param object reference (restored right after)
+  state.params = { [s.ap]: JSON.parse(JSON.stringify(s.apParams)) };
+  for(const k of Object.keys(DEFAULT_SPAN)) if(!state.params[k]) state.params[k] = {};
+  cacheKey = ""; cacheData = null;
+  getComputed();
+}
+
+function makeSnap(){
+  const st = state;
+  return {
+    ap: st.ap, regime: st.regime, lambda: st.lambda, L: st.L, span: st.span,
+    apParams: JSON.parse(JSON.stringify(st.params[st.ap])),
+    dimText: apDimsMm(st).label
+  };
+}
+
+// ---------------- Quant table & tasks & qualitative ----------------
+function renderQuantTable(){
+  const tb = $("quantTbody");
+  if(!state.quantRows.length){
+    tb.innerHTML = `<tr><td colspan="11" style="color:#6f85ab;padding:16px">暂无记录。对准 ±1 级暗纹后点击「记录当前双游标读数」。</td></tr>`;
+    return;
+  }
+  tb.innerHTML = state.quantRows.map((r, i) => {
+    const dlt = r.xR - r.xL;
+    const theory = 2*r.x1Theory;
+    const rel = theory > 0 ? (dlt - theory)/theory*100 : 0;
+    let aEst = "—";
+    if(dlt > 0 && r.theoA){
+      aEst = (2 * r.lambda * r.L / (dlt * 1000)).toFixed(3);
+    }
+    return `<tr>
+      <td class="num">${i+1}</td><td>${AP_NAMES[r.ap]}</td><td class="num">${r.aText}</td>
+      <td class="num">${r.lambda}</td><td class="num">${r.L.toFixed(2)}</td>
+      <td class="num">${r.xL.toFixed(3)}</td><td class="num">${r.xR.toFixed(3)}</td>
+      <td class="num"><strong>${dlt.toFixed(3)}</strong></td><td class="num">${theory.toFixed(3)}</td>
+      <td class="num" style="color:${Math.abs(rel)<5 ? '#5ef2b8' : '#ffc857'}">${rel>=0?'+':''}${rel.toFixed(2)}%</td>
+      <td class="num">${aEst}</td>
+    </tr>`;
+  }).join("");
+}
+
+function updateTasks(){
+  const st = state;
+  if(st.ap === "single" && st.regime === "fraunhofer") st.tasks.single = true;
+  if(st.ap === "single" && Math.abs(st.params.single.a - 0.20) > 0.012) st.tasks.a = true;
+  if(st.wlRedSeen && st.wlBlueSeen) st.tasks.lambda = true;
+  if(st.ap === "double") st.tasks.double = true;
+  if(st.ap === "circle" || st.ap === "rect") st.tasks.multi = true;
+  if(st.ap === "disk") st.tasks.poisson = true;
+  const lis = document.querySelectorAll("#taskList li");
+  lis.forEach(li => {
+    const done = !!st.tasks[li.dataset.task];
+    li.classList.toggle("done", done);
+    li.querySelector(".box").textContent = done ? "✓" : "";
+  });
+}
+
+function syncControlsFromState(){
+  const st = state, p = st.params[st.ap];
+  $("apSelect").value = st.ap;
+  $("regimeSelect").value = st.regime;
+  $("lambdaSlider").value = st.lambda;
+  $("lambdaVal").textContent = `${st.lambda} nm`;
+  $("laserColorHint").textContent = laserName(st.lambda);
+  $("lSlider").value = st.L;
+  $("lVal").textContent = `${st.L.toFixed(2)} m`;
+  $("spanSelect").value = String(st.span);
+  if(![2,3,5,8,12,15,25,40,80].includes(st.span)) $("spanSelect").value = "";
+
+  $("aGroup").classList.toggle("hidden", !["single","double","rect"].includes(st.ap));
+  $("dGroup").classList.toggle("hidden", st.ap !== "double");
+  $("bGroup").classList.toggle("hidden", st.ap !== "rect");
+  $("rGroup").classList.toggle("hidden", st.ap !== "disk");
+
+  $("aLabel").textContent = st.ap === "double" ? "单缝宽度 a（包络）" : st.ap === "rect" ? "矩形孔宽度 a（水平）" : "单缝宽度 a";
+  $("aSlider").min = st.ap === "double" ? "0.03" : "0.05";
+  if(st.ap !== "circle" && st.ap !== "disk"){
+    $("aSlider").value = p.a;
+    $("aVal").textContent = `${p.a.toFixed(3)} mm`;
+  }
+  if(st.ap === "circle"){
+    // reuse aSlider row for circle diameter D
+    $("aGroup").classList.remove("hidden");
+    $("aLabel").textContent = "圆孔直径 D";
+    $("aSlider").min = "0.10"; $("aSlider").max = "1.50"; $("aSlider").step = "0.01";
+    $("aSlider").value = p.D;
+    $("aVal").textContent = `${p.D.toFixed(2)} mm`;
+  } else if(st.ap === "single" || st.ap === "rect"){
+    $("aSlider").min = "0.05"; $("aSlider").max = "0.60"; $("aSlider").step = "0.005";
+  } else if(st.ap === "double"){
+    $("aSlider").max = "0.30"; $("aSlider").step = "0.002";
+  }
+  $("dSlider").value = p.d !== undefined ? p.d : st.params.double.d;
+  $("dVal").textContent = `${st.params.double.d.toFixed(3)} mm`;
+  $("bSlider").value = st.params.rect.b;
+  $("bVal").textContent = `${st.params.rect.b.toFixed(3)} mm`;
+  $("rSlider").value = st.params.disk.R;
+  $("rVal").textContent = `${st.params.disk.R.toFixed(2)} mm`;
+
+  $("curLSlider").value = Math.max(-40, Math.min(40, st.curL));
+  $("curRSlider").value = Math.max(-40, Math.min(40, st.curR));
+  $("curLText").textContent = st.curL.toFixed(3);
+  $("curRText").textContent = st.curR.toFixed(3);
+  $("logCheck").checked = st.logScale;
+  $("markMinCheck").checked = st.markMin;
+}
+
+function updateAll(){
+  syncControlsFromState();
+  getComputed();
+  drawOptics();
+  drawScreen();
+  drawCurve();
+  updateTasks();
+}
+
+function aimCursorsToMin(){
+  const st = state;
+  let x1 = 0;
+  if(st.ap === "single" || st.ap === "rect") x1 = exactMinPosMm(st.params[st.ap].a, st.lambda, st.L);
+  else if(st.ap === "double") x1 = st.lambda*st.L/(1000*st.params.double.d); // first interference minimum is at 0.5*dx; use envelope? choose first interference dark
+  else if(st.ap === "circle") x1 = 1.21967*st.lambda*st.L/(1000*st.params.circle.D);
+  else if(st.ap === "disk") x1 = Math.sqrt(st.lambda*1e-6*1000*st.L) * 1.22 * 0.5; // rough ring
+  if(st.ap === "double") x1 = 0.5*st.lambda*st.L/(1000*st.params.double.d);
+  // refine numerically to local minimum of I near +-x1
+  function refine(center){
+    if(center <= 0.001) return 0;
+    let best = center, bv = Infinity;
+    const step = Math.max(0.0005, center*0.002);
+    for(let x = center*0.7; x <= center*1.3; x += step){
+      const v = intensity1D(x);
+      if(v < bv){ bv = v; best = x; }
+    }
+    return best;
+  }
+  const r = refine(x1);
+  st.curL = +(-r).toFixed(3); st.curR = +(r).toFixed(3);
+  if(Math.abs(r) > st.span){
+    toast(`第 1 级极小的 |x| = ${r.toFixed(2)} mm 超出当前屏面范围（±${st.span} mm），请先点击「自动适配当前条纹间距」。`);
+  }
+  updateAll();
+}
+
+function defaultCursorHalf(st){
+  const p = st.params[st.ap];
+  if(st.ap === "circle") return 1.21967*st.lambda*st.L/(1000*p.D);
+  if(st.ap === "disk") return Math.max(0.2, p.R*0.6);
+  return exactMinPosMm(p.a, st.lambda, st.L);
+}
+
+function switchAperture(ap){
+  const st = state;
+  st.ap = ap;
+  st.span = DEFAULT_SPAN[ap];
+  if(ap === "disk"){
+    st.regime = "fresnel";
+    st.autoFresnel = true;
+    st.L = 3.0;
+    toast("圆屏阴影中心的泊松亮斑属于菲涅尔衍射现象，已自动切换到菲涅尔模型（调 R、l 可观察亮斑与环纹变化）。");
+  } else if(st.autoFresnel){
+    st.regime = "fraunhofer";
+    st.autoFresnel = false;
+  }
+  const x1 = defaultCursorHalf(st);
+  st.curL = -x1; st.curR = x1;
+  updateAll();
+}
+
+function exportCSV(filename, rows){
+  const csv = "﻿" + rows.map(r => r.map(c => {
+    const s = String(c === undefined || c === null ? "" : c);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  toast("已导出 CSV 文件：" + filename);
+}
+
+// ---------------- Setup ----------------
+function bindEvents(){
+  const showTab = t => {
+    $("tab-sim").classList.toggle("hidden", t !== "sim");
+    $("tab-tut").classList.toggle("hidden", t !== "tut");
+    $("tabBtnSim").classList.toggle("active", t === "sim");
+    $("tabBtnTut").classList.toggle("active", t === "tut");
+    if(t === "sim") updateAll();
+  };
+  $("tabBtnSim").addEventListener("click", ()=>showTab("sim"));
+  $("tabBtnTut").addEventListener("click", ()=>showTab("tut"));
+  $("goSimBtn").addEventListener("click", ()=>{ showTab("sim"); window.scrollTo({top:0, behavior:"smooth"}); });
+
+  $("apSelect").addEventListener("change", e => switchAperture(e.target.value));
+  document.querySelectorAll(".load-ap").forEach(b => b.addEventListener("click", ()=>{
+    switchAperture(b.dataset.ap); showTab("sim"); window.scrollTo({top:0, behavior:"smooth"});
+  }));
+
+  $("regimeSelect").addEventListener("change", e => { state.regime = e.target.value; state.autoFresnel = false; updateAll(); });
+
+  document.querySelectorAll(".wl-preset").forEach(b => b.addEventListener("click", ()=>{
+    setLambda(parseFloat(b.dataset.wl));
+  }));
+  function setLambda(v){
+    state.lambda = v;
+    if(v >= 600) state.wlRedSeen = true;
+    if(v <= 560) state.wlBlueSeen = true;
+    updateAll();
+  }
+  $("lambdaSlider").addEventListener("input", e => setLambda(parseFloat(e.target.value)));
+
+  $("aSlider").addEventListener("input", e => {
+    const v = parseFloat(e.target.value);
+    if(state.ap === "circle") state.params.circle.D = v;
+    else state.params[state.ap].a = v;
+    updateAll();
+  });
+  $("dSlider").addEventListener("input", e => { state.params.double.d = parseFloat(e.target.value); updateAll(); });
+  $("bSlider").addEventListener("input", e => { state.params.rect.b = parseFloat(e.target.value); updateAll(); });
+  $("rSlider").addEventListener("input", e => { state.params.disk.R = parseFloat(e.target.value); updateAll(); });
+
+  document.querySelectorAll(".da-preset").forEach(b => b.addEventListener("click", ()=>{
+    const ratio = parseFloat(b.dataset.ratio);
+    state.params.double.d = +(state.params.double.a * ratio).toFixed(3);
+    updateAll();
+  }));
+
+  $("lSlider").addEventListener("input", e => {
+    const old = state.L;
+    state.L = parseFloat(e.target.value);
+    if(Math.abs(state.L - state.initLForTask) >= 0.4 || Math.abs(state.L - old) >= 0.3) state.tasks.L = true;
+    updateAll();
+  });
+  document.querySelectorAll(".l-step").forEach(b => b.addEventListener("click", ()=>{
+    state.L = Math.max(0.05, Math.min(5, +(state.L + parseFloat(b.dataset.d)).toFixed(2)));
+    state.tasks.L = true; updateAll();
+  }));
+  document.querySelectorAll(".l-set").forEach(b => b.addEventListener("click", ()=>{
+    state.L = parseFloat(b.dataset.l);
+    state.tasks.L = true; updateAll();
+  }));
+
+  $("spanSelect").addEventListener("change", e => { if(e.target.value) state.span = parseFloat(e.target.value); updateAll(); });
+  $("autoSpanBtn").addEventListener("click", ()=>{
+    let half = 25;
+    if(state.ap === "single" || state.ap === "rect") half = 3.2 * exactMinPosMm(state.params[state.ap].a, state.lambda, state.L);
+    else if(state.ap === "double") half = 2.2 * exactMinPosMm(state.params.double.a, state.lambda, state.L);
+    else if(state.ap === "circle") half = 3.4 * 1.21967*state.lambda*state.L/(1000*state.params.circle.D);
+    else half = Math.max(2, 1.1 * state.params.disk.R);
+    const opts = [2, 3, 5, 8, 12, 15, 25, 40, 80];
+    let best = opts.reduce((a,b)=>Math.abs(b-half)<Math.abs(a-half)?b:a, opts[0]);
+    if(half > 60) best = 80;
+    state.span = best;
+    updateAll();
+    toast(`屏面显示范围已自动适配为 ±${best} mm。`);
+  });
+
+  $("logCheck").addEventListener("change", e => { state.logScale = e.target.checked; drawCurve(); });
+  $("markMinCheck").addEventListener("change", e => { state.markMin = e.target.checked; drawCurve(); });
+
+  // cursor sliders & buttons
+  $("curLSlider").addEventListener("input", e => { state.curL = parseFloat(e.target.value); updateAll(); });
+  $("curRSlider").addEventListener("input", e => { state.curR = parseFloat(e.target.value); updateAll(); });
+  $("cursorActiveR").addEventListener("change", e => { state.activeR = e.target.checked; });
+  document.querySelectorAll(".cur-btn").forEach(b => b.addEventListener("click", ()=>{
+    const d = parseFloat(b.dataset.d);
+    if(b.dataset.which === "L") state.curL = +(state.curL + d).toFixed(3);
+    else state.curR = +(state.curR + d).toFixed(3);
+    updateAll();
+  }));
+
+  // curve canvas interactions
+  const curveCv = $("curveCanvas");
+  function curveMouseX(e){
+    const rect = curveCv.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (900/rect.width);
+    const mL = 66, pw = 900 - 66 - 24;
+    const xm = ((px - mL)/pw - 0.5) * 2 * state.span;
+    return Math.max(-state.span, Math.min(state.span, xm));
+  }
+  let dragging = false;
+  curveCv.addEventListener("mousedown", e => {
+    dragging = true;
+    const xm = curveMouseX(e);
+    if(state.activeR) state.curR = +xm.toFixed(3); else state.curL = +xm.toFixed(3);
+    updateAll();
+  });
+  window.addEventListener("mousemove", e => { if(dragging){ const xm = curveMouseX(e); if(state.activeR) state.curR = +xm.toFixed(3); else state.curL = +xm.toFixed(3); updateAll(); } });
+  window.addEventListener("mouseup", ()=>{ dragging = false; });
+  curveCv.addEventListener("mousemove", e => { state.hoverX = curveMouseX(e); drawCurve(); });
+  curveCv.addEventListener("mouseleave", ()=>{ state.hoverX = null; drawCurve(); });
+
+  // screen hover & click
+  const scrCv = $("screenCanvas");
+  function scrMouseX(e){
+    const rect = scrCv.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (440/rect.width);
+    const pad = 32, S = 440 - 64;
+    return ((px - pad)/S - 0.5) * 2 * state.span;
+  }
+  scrCv.addEventListener("mousemove", e => { state.hoverX = scrMouseX(e); drawScreen(); drawCurve(); });
+  scrCv.addEventListener("mouseleave", ()=>{ state.hoverX = null; drawScreen(); drawCurve(); });
+  scrCv.addEventListener("click", e => {
+    const xm = scrMouseX(e);
+    if(state.activeR) state.curR = +xm.toFixed(3); else state.curL = +xm.toFixed(3);
+    updateAll();
+  });
+
+  $("snapABtn").addEventListener("click", ()=>{ state.snaps.A = makeSnap(); drawSnapshot("A"); toast("已保存快照 A，可修改参数后再保存快照 B 进行对比。"); });
+  $("snapBBtn").addEventListener("click", ()=>{ state.snaps.B = makeSnap(); drawSnapshot("B"); toast("已保存快照 B。"); });
+
+  $("recordQuantBtn").addEventListener("click", ()=>{
+    const st = state;
+    let aVal = null, aText = "";
+    if(st.ap === "circle"){ aVal = st.params.circle.D; aText = `D=${aVal.toFixed(2)}`; }
+    else if(st.ap === "disk"){ aText = `R=${st.params.disk.R.toFixed(2)}`; }
+    else { aVal = st.params[st.ap].a; aText = aVal.toFixed(3); }
+    const x1Theory = (st.ap === "circle") ? 1.21967*st.lambda*st.L/(1000*st.params.circle.D) : exactMinPosMm(aVal || st.params.disk.R, st.lambda, st.L);
+    const xL = Math.min(st.curL, st.curR), xR = Math.max(st.curL, st.curR);
+    st.quantRows.push({
+      ap: st.ap, aText, lambda: st.lambda, L: st.L, xL, xR, x1Theory,
+      theoA: ["single","double","rect"].includes(st.ap)
+    });
+    renderQuantTable();
+    toast("已添加一条测量记录。");
+  });
+  $("aimMinBtn").addEventListener("click", aimCursorsToMin);
+  $("exportQuantBtn").addEventListener("click", ()=>{
+    const rows = [["序号","元件","缝宽/孔径参数(mm)","波长λ(nm)","缝屏距L(m)","x_-1读数(mm)","x_+1读数(mm)","中央宽度Δx0(mm)","理论Δx0(mm)","相对偏差","推算缝宽a(mm)"]];
+    state.quantRows.forEach((r,i)=>{
+      const dlt = r.xR - r.xL, th = 2*r.x1Theory;
+      const aEst = (dlt > 0 && r.theoA) ? (2*r.lambda*r.L/(dlt*1000)).toFixed(4) : "";
+      rows.push([i+1, AP_NAMES[r.ap], r.aText, r.lambda, r.L.toFixed(2), r.xL.toFixed(3), r.xR.toFixed(3), dlt.toFixed(3), th.toFixed(3), ((dlt-th)/th*100).toFixed(2)+"%", aEst]);
+    });
+    exportCSV("单缝衍射_定量测量记录.csv", rows);
+  });
+  $("clearQuantBtn").addEventListener("click", ()=>{ state.quantRows = []; renderQuantTable(); });
+
+  // qualitative inputs persistence
+  const QKEY = "diffraction_lab_qual_v1";
+  let qSaved = {};
+  try { qSaved = JSON.parse(localStorage.getItem(QKEY) || "{}"); } catch(e){}
+  document.querySelectorAll("input[data-qkey]").forEach(inp => {
+    if(qSaved[inp.dataset.qkey]) inp.value = qSaved[inp.dataset.qkey];
+    inp.addEventListener("input", ()=>{
+      qSaved[inp.dataset.qkey] = inp.value;
+      try { localStorage.setItem(QKEY, JSON.stringify(qSaved)); } catch(e){}
+    });
+  });
+  const REFS = {
+    q1a: "激光器 → 单缝（缝宽 a）→ 光屏，缝屏距离 l；激光近似平行光垂直入射单缝。",
+    q1b: "明暗相间、左右对称的直条纹；中央亮纹最宽最亮，宽度约为两侧明纹的 2 倍，级次越高亮度越弱。",
+    q1c: "距离 l 增大时，条纹间距与宽度均增大（Δx₀ = 2λl/a，与 l 成正比），图样整体向外拉开。",
+    m_single: "沿缝宽方向展开的明暗直条纹，中央明纹宽度是两侧的两倍，两侧亮度递减。",
+    m_double: "密集的等间距细亮条纹，整体亮度受单缝衍射包络调制；特定级次出现缺级。",
+    m_circle: "中心为圆形艾里亮斑，外围环绕明暗相间的同心圆环，能量主要集中在中央亮斑。",
+    m_rect: "呈十字形展开的两维衍射斑点阵，孔较窄的方向条纹展开更宽。"
+  };
+  $("fillRefBtn").addEventListener("click", ()=>{
+    document.querySelectorAll("input[data-qkey]").forEach(inp => {
+      if(REFS[inp.dataset.qkey]) inp.value = REFS[inp.dataset.qkey];
+      qSaved[inp.dataset.qkey] = inp.value;
+    });
+    try { localStorage.setItem(QKEY, JSON.stringify(qSaved)); } catch(e){}
+    toast("已填入参考描述，可对照修改为自己的语言。");
+  });
+  $("exportQualBtn").addEventListener("click", ()=>{
+    const g = k => $(k) ? $(k).value : "";
+    const rows = [
+      ["单缝衍射定性记录表（表1）"],
+      ["项目","我的记录"],
+      ["光路示意图", g("q1a")],
+      ["衍射图样", g("q1b")],
+      ["距离 l 增大时的变化", g("q1c")],
+      [],
+      ["其他夫琅禾费衍射记录表（表2，多孔板）"],
+      ["元件","我的图样记录"],
+      ["单缝", g("m_single")],
+      ["双缝", g("m_double")],
+      ["圆孔", g("m_circle")],
+      ["矩形孔", g("m_rect")]
+    ];
+    exportCSV("衍射实验_课堂定性记录表.csv", rows);
+  });
+
+  window.addEventListener("resize", ()=>{ if(!$("tab-sim").classList.contains("hidden")) updateAll(); });
+}
+
+function init(){
+  const x1 = exactMinPosMm(state.params.single.a, state.lambda, state.L);
+  state.curL = -x1; state.curR = x1;
+  bindEvents();
+  renderQuantTable();
+  updateAll();
+}
+document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+<div class="visit-counter" data-visit-counter="changchunhe_diffraction" style="text-align:center; color: var(--muted); font-size: 13px; padding: 4px 0 18px;"></div>
+<script src="/assets/js/visit-counter.js"></script>
+</body>
+</html>
